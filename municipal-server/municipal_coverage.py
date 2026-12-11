@@ -1,6 +1,9 @@
 import re, json
 from urllib.parse import urlencode
-DEPTS=('75','77','78','91','92','93','94','95')
+DEPTS=tuple(f'{n:02d}' for n in range(1,96) if n!=20)+('2A','2B','971','972','973','974','976')
+def department(code):
+ code=str(code)
+ return code[:3] if code.startswith('97') else code[:2]
 def directory(fetch):
  out={}; failures=[]
  for dept in DEPTS:
@@ -8,7 +11,7 @@ def directory(fetch):
    rows=json.loads(fetch('https://geo.api.gouv.fr/departements/'+dept+'/communes?fields=nom,code&format=json'))
    if not isinstance(rows,list) or not rows: raise ValueError('empty directory')
    for r in rows:
-    if re.fullmatch(dept+r'\d{3}',str(r.get('code',''))): out[r['code']]={'name':r['nom'],'department':dept}
+    if isinstance(r,dict) and re.fullmatch(r'(?:[0-9]{2}|2[AB])[0-9]{3}',str(r.get('code',''))) and department(r['code'])==dept: out[r['code']]={'name':r['nom'],'department':dept}
   except Exception: failures.append(dept)
  return out,failures
 
@@ -23,9 +26,9 @@ def candidates(city,fetch):
 
 def status(directory,records):
  out={d:{'communes':0,'parking_records':0,'waste_records':0} for d in DEPTS}
- for c in directory: out[c[:2]]['communes']+=1
+ for c in directory: if department(c) in out: out[department(c)]['communes']+=1
  for r in records:
-  d=str(r.get('code_insee',''))[:2]
+  d=department(r.get('code_insee',''))
   if d in out:
    if r.get('stationnement') in ('alterne_standard','sans_alternance'): out[d]['parking_records']+=1
    if r.get('dates'): out[d]['waste_records']+=1
