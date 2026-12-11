@@ -59,8 +59,17 @@ def refresh():
      u=item.get('source_url',''); name=norm(urlparse(u).path)
      if urlparse(u).hostname in hosts and name.endswith('.pdf') and str(y) in name and norm(city).replace(' ','-') in name and 'calendrier' in name: sources.append({'url':u,'kind':'pdf'})
    except Exception as e: print('discovery:',city,str(e),flush=True)
- for s in {x['url']:x for x in sources}.values():
+ for s in {x['url']:x for x in reversed(sources)}.values():
   try:
+   if s['kind'] in ('nantes_weekly','nantes_parking_zones'):
+    if s['kind']=='nantes_weekly':
+     from nantes_open_data import download, records
+     result={'kind':s['kind'],'status':'partial_weekly','records':valid_records({'schema':1,'records':records(download(fetch,hosts),datetime.now(ZoneInfo('Europe/Paris')).date())})}
+    else:
+     from parking_zones import download
+     result={'kind':s['kind'],'status':'informational_zones','zones':download(fetch,hosts),'records':[]}
+    with db() as c: c.execute('insert or replace into sources values(?,?,?)',(s['url'],datetime.now(ZoneInfo('Europe/Paris')).isoformat(),json.dumps(result,ensure_ascii=False)))
+    continue
    raw=fetch(s['url'],hosts); digest=hashlib.sha256(raw).hexdigest()
    if s['kind']=='pdf':
     pages=extract_pdf(raw); result={'kind':'pdf','sha256':digest,'pages':pages,'map_inventory':map_inventory(raw),'status':'requires_sector_validation'}
@@ -108,3 +117,16 @@ def discover_city(code: str):
  if not city: raise HTTPException(404,'Unknown commune')
  try: return {'code':code,'sources':candidates(city['name'],lambda u:fetch(u,{'www.data.gouv.fr'})),'verified':False}
  except Exception: raise HTTPException(503,'Discovery unavailable')
+
+@app.get('/parking-zones/{code}')
+def parking_zones(code: str, lon: float=Query(...,ge=-180,le=180), lat: float=Query(...,ge=-90,le=90)):
+ from parking_zones import lookup, SOURCE, BASE
+ if code!='44109': return {'status':'unsupported','zones':[]}
+ with db() as c: row=c.execute('select updated,payload from sources where url=?',(BASE,)).fetchone()
+ if not row: return {'status':'unavailable','zones':[]}
+ try:
+  stamp=datetime.fromisoformat(row[0]); age=(datetime.now(ZoneInfo('Europe/Paris'))-stamp).total_seconds()
+  if not 0<=age<=86400: return {'status':'stale','zones':[]}
+ except (ValueError,TypeError): return {'status':'stale','zones':[]}
+ zones=lookup(json.loads(row[1]).get('zones',{}),lon,lat)
+ return {'status':'informational' if len(zones)==1 else 'ambiguous' if zones else 'unknown','zones':zones,'source':SOURCE,'updated':row[0],'permission_to_park':None}
