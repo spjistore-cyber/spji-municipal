@@ -1,0 +1,107 @@
+import os, json, sqlite3, re, hashlib, threading, time, unicodedata
+from pathlib import Path
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from urllib.parse import urlparse
+import requests, fitz
+from map_agents import map_inventory, map_records
+from calendar_agents import read_agent, validation_agent
+from municipal_coverage import directory, candidates, status, DEPTS
+from fastapi import Query
+from fastapi import FastAPI, HTTPException
+from contextlib import asynccontextmanager
+ROOT=Path(os.environ.get('DATA_DIR','data')); ROOT.mkdir(parents=True,exist_ok=True)
+DB=ROOT/'municipal.sqlite'; CONFIG=Path(os.environ.get('SOURCE_CONFIG','sources.json'))
+def norm(s): return ''.join(c for c in unicodedata.normalize('NFD',str(s).lower()) if not unicodedata.combining(c))
+def db():
+ c=sqlite3.connect(DB,timeout=30); c.execute('create table if not exists sources(url text primary key, updated text, payload text)'); return c
+def fetch(url,hosts):
+ if urlparse(url).scheme!='https' or urlparse(url).hostname not in hosts: raise ValueError('host not allowed')
+ with requests.get(url,timeout=(10,45),stream=True,allow_redirects=False,headers={'User-Agent':'SPJI-Municipal/2.1 (public data)'}) as r:
+  if r.status_code!=200: raise ValueError(f'HTTP {r.status_code}')
+  out=bytearray()
+  for chunk in r.iter_content(65536):
+   out.extend(chunk)
+   if len(out)>25_000_000: raise ValueError('document too large')
+  return bytes(out)
+def extract_pdf(raw):
+ pages=[]
+ with fitz.open(stream=raw,filetype='pdf') as doc:
+  for i,p in enumerate(doc):
+   text=p.get_text(); method='text'
+   if len(text.strip())<80:
+    try: text=p.get_text(textpage=p.get_textpage_ocr(language='fra',dpi=180,full=True)); method='ocr'
+    except Exception: method='ocr_unavailable'
+   pages.append({'page':i+1,'text':text,'method':method,'drawings':len(p.get_drawings())})
+ return pages
+def valid_records(payload):
+ if payload.get('schema')!=1: raise ValueError('schema')
+ rows=payload['records']; assert isinstance(rows,list)
+ for r in rows:
+  if not re.fullmatch(r'(75|77|78|91|92|93|94|95)\d{3}',str(r.get('code_insee',''))) or not r.get('rue') or r.get('scope') not in ('street','address') or (r['scope']=='address' and r.get('numero') is None) or (r['scope']=='street' and r.get('numero') is not None): raise ValueError('scope')
+  if urlparse(r.get('source','')).scheme!='https': raise ValueError('source')
+  start=datetime.strptime(r['valid_from'],'%Y-%m-%d'); end=datetime.strptime(r['valid_until'],'%Y-%m-%d')
+  if start>end: raise ValueError('period')
+  for d in r.get('dates',[]):
+   if not start<=datetime.strptime(d,'%Y-%m-%d')<=end: raise ValueError('date')
+ return rows
+def refresh():
+ cities,failed=directory(lambda u:fetch(u,{"geo.api.gouv.fr"}));
+ if cities:
+  path=ROOT/"directory.json"; previous=json.loads(path.read_text())["communes"] if path.exists() else {}; previous.update(cities); tmp=path.with_suffix(".tmp"); tmp.write_text(json.dumps({"communes":previous,"failed":failed},ensure_ascii=False)); tmp.replace(path)
+ config=json.loads(CONFIG.read_text()); hosts=set(config['allowed_hosts']); sources=list(config['sources']); year=datetime.now(ZoneInfo('Europe/Paris')).year
+ for city in config.get('sigidurs_cities',[]):
+  for y in (year,year+1):
+   try:
+    from urllib.parse import urlencode
+    url='https://www.sigidurs.fr/wp-json/wp/v2/media?'+urlencode({'per_page':50,'search':f'calendrier {y} {city}'})
+    for item in json.loads(fetch(url,hosts)):
+     u=item.get('source_url',''); name=norm(urlparse(u).path)
+     if urlparse(u).hostname in hosts and name.endswith('.pdf') and str(y) in name and norm(city).replace(' ','-') in name and 'calendrier' in name: sources.append({'url':u,'kind':'pdf'})
+   except Exception as e: print('discovery:',city,str(e),flush=True)
+ for s in {x['url']:x for x in sources}.values():
+  try:
+   raw=fetch(s['url'],hosts); digest=hashlib.sha256(raw).hexdigest()
+   if s['kind']=='pdf':
+    pages=extract_pdf(raw); result={'kind':'pdf','sha256':digest,'pages':pages,'map_inventory':map_inventory(raw),'status':'requires_sector_validation'}
+    if s.get('format')=='explicit_street_table' and s.get('code_insee') and s.get('year'):
+     records=validation_agent(read_agent(pages,s['code_insee'],int(s['year']),s['url'])); result['records']=valid_records({'schema':1,'records':records}); result['status']='explicit_rows' if records else 'requires_sector_validation'
+    if s.get('map_profile'):
+     records=validation_agent(map_records(raw,s['map_profile'],s['url'])); result['records']=valid_records({'schema':1,'records':records}); result['status']='calibrated_map' if records else 'requires_sector_validation'
+   elif s['kind']=='structured': result={'kind':'structured','sha256':digest,'records':valid_records(json.loads(raw))}
+   else: continue
+   with db() as c: c.execute('insert or replace into sources values(?,?,?)',(s['url'],datetime.now(ZoneInfo('Europe/Paris')).isoformat(),json.dumps(result,ensure_ascii=False)))
+  except Exception as e: print('source failure:',s['url'],str(e),flush=True)
+def loop(stop):
+ while not stop.is_set():
+  try: refresh()
+  except Exception as e: print('refresh failure:',str(e),flush=True)
+  stop.wait(172800)
+@asynccontextmanager
+async def lifespan(app):
+ stop=threading.Event(); threading.Thread(target=loop,args=(stop,),daemon=True).start(); yield; stop.set()
+app=FastAPI(lifespan=lifespan)
+@app.get('/health')
+def health():
+ with db() as c: rows=c.execute('select url,updated,payload from sources').fetchall()
+ return {'sources':[{'url':u,'updated':t,'kind':json.loads(p)['kind'],'status':json.loads(p).get('status','structured')} for u,t,p in rows]}
+@app.get('/feed.json')
+def feed(code: str|None=None):
+ with db() as c: rows=c.execute('select payload from sources').fetchall()
+ records=[r for (p,) in rows for r in json.loads(p).get('records',[]) if code is None or str(r['code_insee'])==code]
+ return {'schema':1,'records':records}
+
+@app.get('/coverage')
+def coverage_report():
+ path=ROOT/'directory.json'
+ data=json.loads(path.read_text()) if path.exists() else {'communes':{},'failed':list(DEPTS)}
+ return {'departments':status(data['communes'],feed()['records']),'directory_failures':data['failed'],'exhaustive':False}
+@app.get('/discover/{code}')
+def discover_city(code: str):
+ if not re.fullmatch(r'(75|77|78|91|92|93|94|95)\d{3}',code): raise HTTPException(400,'Invalid code')
+ path=ROOT/'directory.json'
+ if not path.exists(): raise HTTPException(503,'Directory not available')
+ city=json.loads(path.read_text())['communes'].get(code)
+ if not city: raise HTTPException(404,'Unknown commune')
+ try: return {'code':code,'sources':candidates(city['name'],lambda u:fetch(u,{'www.data.gouv.fr'})),'verified':False}
+ except Exception: raise HTTPException(503,'Discovery unavailable')

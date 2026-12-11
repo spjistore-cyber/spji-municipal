@@ -1,0 +1,3 @@
+{$SPJI_DOMAIN} {
+  reverse_proxy municipal:8000
+}

@@ -1,0 +1,21 @@
+services:
+  municipal:
+    build: .
+    restart: unless-stopped
+    volumes:
+      - municipal_data:/data
+    expose: ['8000']
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ['80:80', '443:443']
+    environment:
+      SPJI_DOMAIN: ${SPJI_DOMAIN:?Set SPJI_DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+volumes:
+  municipal_data:
+  caddy_data:
+  caddy_config:
