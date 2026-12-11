@@ -26,7 +26,8 @@ def candidates(city,fetch):
 
 def status(directory,records):
  out={d:{'communes':0,'parking_records':0,'waste_records':0} for d in DEPTS}
- for c in directory: if department(c) in out: out[department(c)]['communes']+=1
+ for c in directory:
+  if department(c) in out: out[department(c)]['communes']+=1
  for r in records:
   d=department(r.get('code_insee',''))
   if d in out:
