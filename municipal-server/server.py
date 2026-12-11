@@ -135,3 +135,16 @@ def parking_zones(code: str, lon: float=Query(...,ge=-180,le=180), lat: float=Qu
 def municipal_guidance(code: str):
  if code!='95280': return {'status':'unsupported','parking':None,'collection':None}
  return {'status':'partial','parking':{'scope':'commune_information','street_verified':False,'rule':'alterne_standard','first_half':'odd','second_half':'even','source':'https://www.ville-goussainville.fr/14729-stationnement-et-deplacements.htm','orders':'https://www.ville-goussainville.fr/16955-les-arretes-de-voirie.htm'},'collection':{'year':2026,'sector_required':True,'source':'https://www.sigidurs.fr/wp-content/uploads/2025/12/CALENDRIER-2026-8p-GOUSSAINVILLE.pdf'}}
+
+@app.get('/sector-review/{code}')
+def sector_review(code: str):
+ if code!='95280': raise HTTPException(404,'No configured sector review')
+ with db() as c:
+  rows=c.execute('select url,updated,payload from sources').fetchall()
+ documents=[]
+ for url,updated,payload in rows:
+  if urlparse(url).hostname!='www.sigidurs.fr' or 'goussainville' not in url.lower(): continue
+  p=json.loads(payload)
+  if p.get('kind')!='pdf': continue
+  documents.append({'source':url,'updated':updated,'sha256':p.get('sha256'),'status':p.get('status'),'pages':p.get('pages',[]),'map_inventory':p.get('map_inventory',[])})
+ return {'code':code,'documents':documents,'sector_verified':False}
