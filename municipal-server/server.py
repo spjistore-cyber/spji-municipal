@@ -130,3 +130,8 @@ def parking_zones(code: str, lon: float=Query(...,ge=-180,le=180), lat: float=Qu
  except (ValueError,TypeError): return {'status':'stale','zones':[]}
  zones=lookup(json.loads(row[1]).get('zones',{}),lon,lat)
  return {'status':'informational' if len(zones)==1 else 'ambiguous' if zones else 'unknown','zones':zones,'source':SOURCE,'updated':row[0],'permission_to_park':None}
+
+@app.get('/municipal-guidance/{code}')
+def municipal_guidance(code: str):
+ if code!='95280': return {'status':'unsupported','parking':None,'collection':None}
+ return {'status':'partial','parking':{'scope':'commune_information','street_verified':False,'rule':'alterne_standard','first_half':'odd','second_half':'even','source':'https://www.ville-goussainville.fr/14729-stationnement-et-deplacements.htm','orders':'https://www.ville-goussainville.fr/16955-les-arretes-de-voirie.htm'},'collection':{'year':2026,'sector_required':True,'source':'https://www.sigidurs.fr/wp-content/uploads/2025/12/CALENDRIER-2026-8p-GOUSSAINVILLE.pdf'}}
