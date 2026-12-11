@@ -1,1 +1,23 @@
-{"allowed_hosts":["www.sigidurs.fr"],"sigidurs_cities":["Goussainville"],"sources":[{"kind":"pdf","url":"https://www.sigidurs.fr/wp-content/uploads/2025/12/CALENDRIER-2026-8p-GOUSSAINVILLE.pdf"}]}
+{
+  "allowed_hosts": [
+    "www.sigidurs.fr",
+    "data.nantesmetropole.fr"
+  ],
+  "sigidurs_cities": [
+    "Goussainville"
+  ],
+  "sources": [
+    {
+      "kind": "nantes_parking_zones",
+      "url": "https://data.nantesmetropole.fr/api/explore/v2.1/catalog/datasets/244400404_stationnement-nantes-zones/exports/geojson"
+    },
+    {
+      "kind": "nantes_weekly",
+      "url": "https://data.nantesmetropole.fr/api/explore/v2.1/catalog/datasets/244400404_jours-collectes-dechets-nantes/records"
+    },
+    {
+      "kind": "pdf",
+      "url": "https://www.sigidurs.fr/wp-content/uploads/2025/12/CALENDRIER-2026-8p-GOUSSAINVILLE.pdf"
+    }
+  ]
+}
