@@ -6,6 +6,14 @@ def department(code):
  return code[:3] if code.startswith('97') else code[:2]
 def directory(fetch):
  out={}; failures=[]
+ try:
+  rows=json.loads(fetch('https://geo.api.gouv.fr/communes?fields=nom,code&format=json'))
+  if not isinstance(rows,list): raise ValueError('invalid directory')
+  for r in rows:
+   if isinstance(r,dict) and re.fullmatch(r'(?:[0-9]{2}|2[AB])[0-9]{3}',str(r.get('code',''))) and department(r['code']) in DEPTS and r.get('nom'):
+    out[r['code']]={'name':r['nom'],'department':department(r['code'])}
+  if len(out)>30000 and set(v['department'] for v in out.values())==set(DEPTS): return out,[]
+ except Exception: pass
  for dept in DEPTS:
   try:
    rows=json.loads(fetch('https://geo.api.gouv.fr/departements/'+dept+'/communes?fields=nom,code&format=json'))
