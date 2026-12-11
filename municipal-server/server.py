@@ -38,7 +38,7 @@ def valid_records(payload):
  if payload.get('schema')!=1: raise ValueError('schema')
  rows=payload['records']; assert isinstance(rows,list)
  for r in rows:
-  if not re.fullmatch(r'(75|77|78|91|92|93|94|95)\d{3}',str(r.get('code_insee',''))) or not r.get('rue') or r.get('scope') not in ('street','address') or (r['scope']=='address' and r.get('numero') is None) or (r['scope']=='street' and r.get('numero') is not None): raise ValueError('scope')
+  if not re.fullmatch(r'(?:[0-9]{2}|2[AB])[0-9]{3}',str(r.get('code_insee',''))) or not r.get('rue') or r.get('scope') not in ('street','address') or (r['scope']=='address' and r.get('numero') is None) or (r['scope']=='street' and r.get('numero') is not None): raise ValueError('scope')
   if urlparse(r.get('source','')).scheme!='https': raise ValueError('source')
   start=datetime.strptime(r['valid_from'],'%Y-%m-%d'); end=datetime.strptime(r['valid_until'],'%Y-%m-%d')
   if start>end: raise ValueError('period')
@@ -76,11 +76,14 @@ def loop(stop):
  while not stop.is_set():
   try: refresh()
   except Exception as e: print('refresh failure:',str(e),flush=True)
-  stop.wait(172800)
+  stop.wait(21600)
 @asynccontextmanager
 async def lifespan(app):
  stop=threading.Event(); threading.Thread(target=loop,args=(stop,),daemon=True).start(); yield; stop.set()
-app=FastAPI(lifespan=lifespan)
+app=FastAPI(title='SPJI Municipal',version='4.12',lifespan=lifespan)
+@app.get('/')
+def root():
+ return {'service':'SPJI Municipal','docs':'/docs','health':'/health'}
 @app.get('/health')
 def health():
  with db() as c: rows=c.execute('select url,updated,payload from sources').fetchall()
@@ -98,7 +101,7 @@ def coverage_report():
  return {'departments':status(data['communes'],feed()['records']),'directory_failures':data['failed'],'exhaustive':False}
 @app.get('/discover/{code}')
 def discover_city(code: str):
- if not re.fullmatch(r'(75|77|78|91|92|93|94|95)\d{3}',code): raise HTTPException(400,'Invalid code')
+ if not re.fullmatch(r'(?:[0-9]{2}|2[AB])[0-9]{3}',code): raise HTTPException(400,'Invalid code')
  path=ROOT/'directory.json'
  if not path.exists(): raise HTTPException(503,'Directory not available')
  city=json.loads(path.read_text())['communes'].get(code)
