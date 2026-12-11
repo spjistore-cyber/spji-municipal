@@ -148,3 +148,8 @@ def sector_review(code: str):
   if p.get('kind')!='pdf': continue
   documents.append({'source':url,'updated':updated,'sha256':p.get('sha256'),'status':p.get('status'),'pages':p.get('pages',[]),'map_inventory':p.get('map_inventory',[])})
  return {'code':code,'documents':documents,'sector_verified':False}
+
+@app.get('/collection-policy/{code}')
+def collection_policy(code: str):
+ if code!='95280': return {'status':'unknown'}
+ return {'status':'verified_general_policy','effective_from':'2027-01-01','bulky_waste':{'house':'appointment','small_collective':'appointment','large_collective':'address_verification_required','unknown_housing':'unknown','max_appointments_per_year':12,'source':'https://www.sigidurs.fr/2026/09/25/nouveau-des-janvier-2027/'},'calendar_announcement':'https://www.sigidurs.fr/2026/11/30/distribution-tout-le-mois-de-decembre/'}
