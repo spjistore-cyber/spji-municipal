@@ -2,7 +2,7 @@ import os, json, sqlite3, re, hashlib, threading, time, unicodedata
 from pathlib import Path
 from datetime import datetime
 from zoneinfo import ZoneInfo
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urljoin
 import requests, fitz
 from map_agents import map_inventory, map_records
 from calendar_agents import read_agent, validation_agent
@@ -17,13 +17,20 @@ def db():
  c=sqlite3.connect(DB,timeout=30); c.execute('create table if not exists sources(url text primary key, updated text, payload text)'); return c
 def fetch(url,hosts):
  if urlparse(url).scheme!='https' or urlparse(url).hostname not in hosts: raise ValueError('host not allowed')
- with requests.get(url,timeout=(10,45),stream=True,allow_redirects=False,headers={'User-Agent':'SPJI-Municipal/2.1 (public data)'}) as r:
-  if r.status_code!=200: raise ValueError(f'HTTP {r.status_code}')
-  out=bytearray()
-  for chunk in r.iter_content(65536):
-   out.extend(chunk)
-   if len(out)>25_000_000: raise ValueError('document too large')
-  return bytes(out)
+ for attempt in range(5):
+  if urlparse(url).scheme!='https' or urlparse(url).hostname not in hosts: raise ValueError('redirect host not allowed')
+  with requests.get(url,timeout=(10,45),stream=True,allow_redirects=False,headers={'User-Agent':'SPJI-Municipal/2.1 (public data)'}) as r:
+   if r.status_code in (301,302,303,307,308):
+    if not r.headers.get('Location'): raise ValueError('missing redirect location')
+    url=urljoin(url,r.headers['Location']); continue
+   if r.status_code!=200: raise ValueError(f'HTTP {r.status_code}')
+   out=bytearray()
+   for chunk in r.iter_content(65536):
+    out.extend(chunk)
+    if len(out)>25_000_000: raise ValueError('document too large')
+   return bytes(out)
+ raise ValueError('too many redirects')
+
 def extract_pdf(raw):
  pages=[]
  with fitz.open(stream=raw,filetype='pdf') as doc:
