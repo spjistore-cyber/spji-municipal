@@ -46,10 +46,7 @@ def valid_records(payload):
    if not start<=datetime.strptime(d,'%Y-%m-%d')<=end: raise ValueError('date')
  return rows
 def refresh():
- cities,failed=directory(lambda u:fetch(u,{"geo.api.gouv.fr"}));
- if cities:
-  path=ROOT/"directory.json"; previous=json.loads(path.read_text())["communes"] if path.exists() else {}; previous.update(cities); tmp=path.with_suffix(".tmp"); tmp.write_text(json.dumps({"communes":previous,"failed":failed},ensure_ascii=False)); tmp.replace(path)
- config=json.loads(CONFIG.read_text()); hosts=set(config['allowed_hosts']); sources=list(config['sources']); year=datetime.now(ZoneInfo('Europe/Paris')).year
+ config=json.loads(CONFIG.read_text()); hosts=set(config['allowed_hosts']); sources=[s for s in config['sources'] if s['kind'] not in ('nantes_weekly','nantes_parking_zones') or config.get('enable_nantes',False)]; year=datetime.now(ZoneInfo('Europe/Paris')).year
  for city in config.get('sigidurs_cities',[]):
   for y in (year,year+1):
    try:
@@ -59,7 +56,9 @@ def refresh():
      u=item.get('source_url',''); name=norm(urlparse(u).path)
      if urlparse(u).hostname in hosts and name.endswith('.pdf') and str(y) in name and norm(city).replace(' ','-') in name and 'calendrier' in name: sources.append({'url':u,'kind':'pdf'})
    except Exception as e: print('discovery:',city,str(e),flush=True)
- for s in {x['url']:x for x in reversed(sources)}.values():
+ unique={}
+ for s in sources: unique.setdefault(s['url'],s)
+ for s in unique.values():
   try:
    if s['kind'] in ('nantes_weekly','nantes_parking_zones'):
     if s['kind']=='nantes_weekly':
@@ -81,10 +80,16 @@ def refresh():
    else: continue
    with db() as c: c.execute('insert or replace into sources values(?,?,?)',(s['url'],datetime.now(ZoneInfo('Europe/Paris')).isoformat(),json.dumps(result,ensure_ascii=False)))
   except Exception as e: print('source failure:',s['url'],str(e),flush=True)
+def refresh_directory():
+ cities,failed=directory(lambda u:fetch(u,{"geo.api.gouv.fr"}));
+ if cities:
+  path=ROOT/"directory.json"; previous=json.loads(path.read_text())["communes"] if path.exists() else {}; previous.update(cities); tmp=path.with_suffix(".tmp"); tmp.write_text(json.dumps({"communes":previous,"failed":failed},ensure_ascii=False)); tmp.replace(path)
 def loop(stop):
  while not stop.is_set():
   try: refresh()
   except Exception as e: print('refresh failure:',str(e),flush=True)
+  try: refresh_directory()
+  except Exception as e: print('directory failure:',str(e),flush=True)
   stop.wait(21600)
 @asynccontextmanager
 async def lifespan(app):
