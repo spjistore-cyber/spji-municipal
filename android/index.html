@@ -15,40 +15,90 @@ article{background:white;border-radius:20px;margin:12px 0;padding:16px;display:f
 .ring b{background:white;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:17px}
 h2{font-size:16px;margin:0 0 3px}p,article small,footer{font-size:13px;color:#496477;font-weight:400}
 article small{margin-top:5px}a{color:#11685e}details{margin-top:16px}footer{margin-top:20px}
+header{background:linear-gradient(130deg,#004c41,#008267);position:relative;overflow:hidden;padding:18px}
+header div{position:relative}header svg{position:absolute;right:0;bottom:0;width:28%;opacity:.8}
+h1{font-size:24px}body{background:#edf5f2;padding-bottom:82px}
+.ring{margin-right:12px;background-color:var(--c);align-items:center;justify-items:center}
+.ring b{align-items:center;justify-items:center}
+article{gap:0;padding:13px}article div:nth-child(2){flex:1}
+nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:white;box-shadow:0 -4px 20px #103d3014}
+nav button{padding:10px 0;font-size:12px;text-align:center;border:0;color:#265248;min-height:60px}
+nav button[aria-current=true]{background:#005e4d;color:white}button{min-height:46px}
+nav i{display:block;font:22px system-ui}input[type=checkbox]{width:24px;height:24px;vertical-align:middle}
+input[type=color]{height:48px;padding:5px}
+#map{width:100%;border-radius:16px;background:#d7eae3}
+#monthgrid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px}
+#monthgrid span{background:white;padding:6px 0;border-radius:6px;font-size:13px}
+#monthgrid b{display:inline-block;width:8px;height:8px;border-radius:50%}
+[hidden]{display:none!important}.large,.large p,.large small,.large label,.large h2{font-size:19px}
+#weather{max-width:76%;font-size:14px}#where{font-weight:bold;color:#006652}
+#parking svg{width:100%}#date{font-size:13px}
 </style>
-<header><div><small>SPJI CITY ASSISTANT</small><h1>Goussainville</h1>Calendrier des collectes · 2026 et 2027</div></header>
-<main>
+<header><svg viewBox="0 0 124 120" aria-hidden="true">
+<path fill="#40bb91" d="M0 105L60 79L124 94V120H0Z"/>
+<path fill="#ffd49a" d="M19 48L47 36V95L19 108Z"/><path fill="#c27751" d="M47 36L64 45V102L47 95Z"/>
+<path fill="#fff3cd" d="M19 48L47 36L64 45L36 57Z"/><path fill="#245461" d="M19 48L31 23L57 12L47 36Z"/>
+<path fill="#0b394a" d="M47 36L57 12L64 45Z"/>
+<path fill="#fff" d="M58 67L91 51V100L58 115Z"/><path fill="#b5d7d1" d="M91 51L117 65V114L91 100Z"/>
+<path fill="#e3805f" d="M58 67L74 43L105 29L91 51Z"/><path fill="#b85d45" d="M91 51L105 29L117 65Z"/>
+<path stroke="#16615d" stroke-width="6" stroke-dasharray="7 6" d="M29 60V98M39 54V94M68 71V109M81 64V101M101 67V99"/>
+</svg><div><small>SPJI CITY ASSISTANT</small><h1>Goussainville</h1><div id="date"></div><div id="weather">95190 · Val-d’Oise</div></div></header>
+<main><div id="where"></div><div id="lookup">
 <label for="address">Mon adresse</label>
 <input id="address" type="search" autocomplete="off" placeholder="Numéro et nom de voie">
 <div id="matches"></div>
 <p id="info"></p>
-<label for="day">Prochaines collectes à partir du</label>
+<canvas id="map" width="640" height="320" aria-label="Plan local des points BAN et position sélectionnée" hidden></canvas><p id="legend" hidden>Plan BAN · nord en haut · point rouge à l’adresse choisie</p></div>
+<section id="home"><label for="day">Prochaines collectes à partir du</label>
 <input id="day" type="date" min="2026-01-01" max="2027-12-31">
 <section id="cards" aria-live="polite"></section>
-<footer>Estimations par secteur à vérifier sur la carte du Sigidurs. Les reports exceptionnels peuvent modifier les jours habituels.
+</section>
+<section id="calendar" hidden><h2>Mon calendrier</h2><input aria-label="Mois" type="month" id="month" min="2026-01" max="2027-12"><div id="monthgrid"></div><div id="events"></div></section>
+<section id="parking" hidden><h2>Stationnement · Goussainville</h2>
+<svg viewBox="0 0 300 94" role="img" aria-label="Exemple de numérotation des deux côtés d’une rue"><rect width="300" height="94" rx="14" fill="#35525b"/><path stroke="white" stroke-dasharray="15 8" d="M0 47H300"/><g fill="white" text-anchor="middle" font-size="15"><text x="150" y="29">Impair · 1 · 3 · 5 · 7</text><text x="150" y="77">Pair · 2 · 4 · 6 · 8</text></g></svg>
+<div id="rule"></div><p>Rue non vérifiée. Aucune autorisation déduite. Les panneaux et arrêtés priment. La mairie ne précise pas ici l’heure de bascule.</p>
+<button onclick="link(0)">Règlement municipal ↗</button><button onclick="link(1)">Arrêtés de voirie ↗</button></section>
+<section id="settings" hidden><h2>Mes préférences</h2>
+<label><input type="checkbox" id="notify"> Rappel végétaux la veille vers 19 h</label>
+<p>Selon autorisation Android et économie de batterie. Aucun rappel sur un secteur estimé.</p>
+<label><input type="checkbox" id="large"> Texte agrandi</label>
+<label><input type="checkbox" id="wx"> Météo communale · MET Norway</label>
+<p>Prévision locale CC BY 4.0 · coordonnées de la commune uniquement. Une connexion transmet votre adresse IP au fournisseur.</p>
+<h2>Couleur des couvercles</h2><div id="palette"></div>
+<p>Gris et jaune selon le Sigidurs. Bleu pour les végétaux selon le propriétaire SPJI. Le Sigidurs indique le vert dans ses consignes générales.</p>
+<button id="reset">Effacer mes données locales</button></section>
+<footer><div id="sync"></div>Estimations par secteur à vérifier sur la carte du Sigidurs. Les reports exceptionnels peuvent modifier les jours habituels.
 <details><summary>Sources et confidentialité</summary>
 <p>Adresses de la Base Adresse Nationale (Licence Ouverte 2.0). Recherche hors ligne. L’adresse choisie reste sur cet appareil. Effacez le champ pour l’oublier.</p>
-<a id="src26">Sigidurs 2026</a> · <a id="src27">Sigidurs 2027</a></details></footer>
-</main>
+<button onclick="link(2)">Sigidurs 2026 ↗</button><button onclick="link(3)">Sigidurs 2027 ↗</button></details></footer>
+</main><nav aria-label="Navigation">
+<button onclick="page(0)"><i>⌂</i>Accueil</button><button onclick="page(1)"><i>⌖</i>Adresse</button><button onclick="page(2)"><i>▦</i>Agenda</button><button onclick="page(3)"><i>Ⓟ</i>Parking</button><button onclick="page(4)"><i>⚙</i>Réglages</button></nav>
 <script src="data.js"></script>
 <script>
 const $=id=>document.getElementById(id)
-const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()
-const index=city.addresses.map(row=>normalize(row[0]))
+const bundled=city
+function valid(d){
+ return d.schema===2&&d.code==='95280'&&d.validUntil==='2027-12-31'&&Date.parse(d.generated)>=Date.parse(bundled.generated)&&Date.parse(d.generated)<=Date.now()+86400000&&
+ d.addresses.length>6000&&d.addresses.length<15000&&d.addresses.every(a=>a.length===6&&typeof a[0]==='string'&&a[0].length<200&&a.slice(1,4).every((n,i)=>Number.isInteger(n)&&n>=-1&&n<=(i===2?2:6))&&a[4]>2&&a[4]<3&&a[5]>48&&a[5]<50)&&
+ d.weekly.length===7&&d.bulky.length===3&&[d.green,...d.weekly,...d.bulky].every(a=>a.length>0&&a.length<=365&&a.every((v,i)=>typeof v==='string'&&/^202[67]-[01]\d-[0-3]\d$/.test(v)&&new Date(v).toISOString().slice(0,10)===v&&(!i||a[i-1]<v)))&&JSON.stringify(d.green)===JSON.stringify(bundled.green)
+}
+try{const data=JSON.parse(localStorage.feed);if(valid(data))city=data}catch(e){}
+const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\bbd\b/g,'boulevard').replace(/\bav\b/g,'avenue').replace(/\br\b/g,'rue').replace(/(\d)(bis|ter)\b/g,'$1 $2').replace(/\b(95190|95280|goussainville)\b/g,'').trim()
+let index=city.addresses.map(row=>normalize(row[0]))
 const field=$('address'),day=$('day')
-$('src26').href=city.sources[0];$('src27').href=city.sources[1]
+
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date())
 let selected,auto=true
 day.value=today()
 day.onchange=()=>{auto=false;render()}
 setInterval(()=>{if(auto&&day.value!==today()){day.value=today();render()}},30000)
 function choose(row){
- selected=row;field.value=row[0];$('matches').textContent=''
+ selected=row;page(0);field.value=row[0];$('matches').textContent=''
  try{localStorage.setItem('home',row[0])}catch(e){}
  render()
 }
 field.oninput=()=>{
- selected=null
+ selected=null;$('map').hidden=$('legend').hidden=true
  try{localStorage.removeItem('home')}catch(e){}
  const words=normalize(field.value).split(' ').filter(Boolean)
  const list=$('matches');list.textContent=''
@@ -66,31 +116,133 @@ function card(label,color,dates,note,missing='Secteur à vérifier'){
  const n=next?(Date.parse(next)-Date.parse(day.value))/86400000:null
  const when=next?new Date(next+'T12:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Paris'}):dates?'Fin du calendrier disponible':missing
  const el=document.createElement('article')
+ el.dataset.next=next||'9999'
+ const i=names.indexOf(label)
+ if(i>=0)color=colors[i]
  el.innerHTML='<div class="ring"><b></b></div><div><h2></h2><span></span><small></small></div>'
  el.style.setProperty('--c',color);el.style.setProperty('--p',n===null?'12%':Math.max(10,100-n*3)+'%')
  el.querySelector('b').textContent=n===null?'—':n?'J−'+n:'Jour J'
  el.querySelector('h2').textContent=label;el.querySelector('span').textContent=when
  el.querySelector('small').textContent=note
+ if(i>=0&&i!==3)el.insertAdjacentHTML('beforeend',bin(color))
  $('cards').appendChild(el)
 }
 function render(){
+ $('where').textContent=selected?selected[0]:''
  $('cards').textContent=''
  $('info').textContent=selected?'Secteurs estimés · adresse enregistrée sur cet appareil':field.value?$('matches').children.length?'Sélectionnez votre adresse.':'Aucun résultat. Vérifiez le numéro et la voie.':'Choisissez une adresse pour afficher les collectes par secteur.'
  if(!day.value||!day.validity.valid){$('info').textContent='Choisissez une date en 2026 ou 2027.';return}
  if(selected){
   const [,om,tri]=selected
   card('Ordures ménagères','#45545c',city.weekly[om],om<0?'Consultez la carte des ordures.':'Sortir le jour même avant '+(om>=4?'9 h':'12 h'))
-  card('Emballages et papiers','#f4c21c',city.weekly[tri],tri<0?'Consultez la carte du tri.':'Bac jaune · la veille au soir')
+  card('Emballages et papiers','#f4c21c',city.weekly[tri],tri<0?'Consultez la carte du tri.':'Sortir la veille au soir')
  }
- card('Déchets végétaux','#008569',city.green,'Bac vert · la veille au soir')
+ card('Déchets végétaux','#008569',city.green,'Sortir la veille au soir')
  if(selected){
   const dates=city.bulky[selected[3]]
   if(day.value>='2027-01-01'||(dates&&dates[11]<day.value))
    card('Encombrants','#447fa9',null,'Pavillons et petits collectifs · 0 800 00 16 53. Grands collectifs · vérifier auprès du Sigidurs.','Dès 2027 · sur rendez-vous')
   else card('Encombrants','#447fa9',dates,'Sortir la veille au soir')
  }
+ Array.from($("cards").children).sort((a,b)=>a.dataset.next.localeCompare(b.dataset.next)).forEach(el=>$("cards").appendChild(el))
 }
-let saved
-try{saved=city.addresses.find(r=>r[0]===localStorage.getItem('home'))}catch(e){}
-if(saved)choose(saved);else render()
+const names=['Ordures ménagères','Emballages et papiers','Déchets végétaux','Encombrants']
+const colors=bundled.colors.map((c,i)=>/^#[0-9a-f]{6}$/i.test(localStorage['c'+i])?localStorage['c'+i]:c)
+const native=window.SPJI
+function bin(c){
+ return '<svg aria-hidden="true" width="38" height="55" viewBox="0 0 42 60"><path fill="#68818a" d="M5 13L9 52L29 55L36 49L39 10Z"/><path fill="#abbcbf" d="M5 13L29 17V55L9 52Z"/><path stroke="#d7e3e3" stroke-width="2" d="M12 23L14 44M22 24L23 45"/><circle cx="30" cy="52" r="5" fill="#22364a"/><path fill="'+c+'" stroke="#19384e" d="M2 14V9L13 3L40 6V12L29 19Z"/><path fill="#fff" opacity=".35" d="M3 9L13 3L40 6L29 13Z"/></svg>'
+}
+function link(i){if(native)native.link(i)}
+function plan(){if(native)native.schedule(JSON.stringify(city.green),colors[2],$('notify').checked)}
+function forecast(t,r){if($('wx').checked)$('weather').textContent=t+' °C · '+(r>0?'Pluie prévue · '+r+' mm':'Sec dans l’heure')+' · MET Norway'}
+function weather(){
+ $('weather').textContent=$('wx').checked?'Météo indisponible · MET Norway':'95190 · Val-d’Oise'
+ if(native&&$('wx').checked)native.weather()
+}
+function map(){
+ $('map').hidden=$('legend').hidden=!selected
+ if(!selected)return
+ const ctx=$('map').getContext('2d')
+ ctx.clearRect(0,0,640,320)
+ ctx.fillStyle='#287264'
+ for(const r of city.addresses)ctx.fillRect(320+(r[4]-selected[4])*36500,160-(r[5]-selected[5])*55600,4,4)
+ ctx.beginPath();ctx.arc(320,160,12,0,7);ctx.fillStyle='#c13442';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=4;ctx.stroke()
+}
+function agenda(){
+ const m=$('month').value,grid=$('monthgrid')
+ grid.textContent='';$('events').textContent=''
+ if(!/^202[67]-\d\d$/.test(m))return
+ const dates=selected?[city.weekly[selected[1]],city.weekly[selected[2]],city.green,city.bulky[selected[3]]]:[null,null,city.green]
+ const first=new Date(m+'-01T12:00Z')
+ for(const w of 'LMMJVSD'){const cell=document.createElement('span');cell.textContent=w;grid.appendChild(cell)}
+ for(let j=0;j<(first.getUTCDay()+6)%7;j++)grid.appendChild(document.createElement('i'))
+ for(let i=1;i<=31;i++){
+  const d=m+'-'+String(i).padStart(2,'0')
+  if(new Date(d).getUTCMonth()!==first.getUTCMonth())break
+  let cell=document.createElement('span');cell.textContent=i;cell.appendChild(document.createElement('br'))
+  dates.forEach((list,k)=>{
+   if(!list||!list.includes(d))return
+   cell.insertAdjacentHTML('beforeend','<b style="background:'+colors[k]+'"></b>')
+   const line=document.createElement('article')
+   line.innerHTML=(k===3?'':bin(colors[k]))+'<div><strong>'+i+' · '+names[k]+'</strong><small>'+(k===0?'Le jour avant '+(selected[1]>=4?'9 h':'12 h'):'La veille au soir')+(k===3&&d==='2026-01-09'?' · report du 1er janvier':'')+'</small></div>'
+   $('events').appendChild(line)
+  })
+  grid.appendChild(cell)
+ }
+ if(!selected||selected.slice(1,3).includes(-1))$('events').append('Les flux sans secteur identifié ne figurent pas dans cette liste.')
+}
+function parking(d){
+ const date=new Date(d+'T12:00Z'),n=date.getUTCDate(),odd=n<=15
+ date.setUTCDate(odd?16:1)
+ if(!odd)date.setUTCMonth(date.getUTCMonth()+1)
+ const count=Math.round((date-new Date(d+'T12:00Z'))/86400000)
+ $('rule').innerHTML='<article><div class="ring" style="--c:#00765c;--p:'+count*6+'%"><b>J−'+count+'</b></div><div>Si alternance applicable<br><b>'+(odd?'Impair → pair':'Pair → impair')+'</b><br>Quinzaine du '+date.toLocaleDateString('fr-FR',{timeZone:'UTC'})+'</div></article>'
+}
+function page(n){
+ ['home','lookup','calendar','parking','settings'].forEach((id,i)=>$(id).hidden=n!==i&&!(i===1&&n===0&&!selected))
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-current',String(i===n)))
+ if(n===1)map()
+ if(n===2)agenda()
+ if(n===3)parking(today())
+ window.scrollTo(0,0)
+}
+function status(){
+ $('sync').textContent='Données '+city.schema+' · '+(city===bundled?'intégrées':'synchronisées')+' le '+city.generated.slice(0,10)+' · '+(today()>city.validUntil?'calendrier expiré':'validité jusqu’au 31/12/2027')
+}
+function refreshCity(raw){
+ try{
+  const fresh=JSON.parse(raw)
+  if(!valid(fresh)||fresh.generated<=city.generated)return
+  localStorage.feed=raw
+  city=fresh;index=city.addresses.map(row=>normalize(row[0]))
+  selected=city.addresses.find(a=>a[0]===localStorage.home)
+  $('matches').textContent=''
+  render();agenda();map();plan();status()
+ }catch(e){}
+}
+names.slice(0,3).forEach((name,i)=>{
+ const label=document.createElement('label')
+ label.textContent=name
+ const picker=document.createElement('input');picker.type='color';picker.value=colors[i]
+ picker.onchange=()=>{localStorage['c'+i]=colors[i]=picker.value;render();plan()}
+ label.appendChild(picker);$('palette').appendChild(label)
+})
+for(const id of ['large','notify','wx']){
+ $(id).checked=localStorage[id]==='true'
+ $(id).onchange=()=>{
+  localStorage[id]=String($(id).checked)
+  document.body.classList.toggle('large',$('large').checked)
+  if(id==='wx')weather()
+  if(id==='notify')plan()
+ }
+}
+document.body.classList.toggle('large',$('large').checked)
+$('reset').onclick=()=>{localStorage.clear();if(native)native.schedule('[]','#236dd2',false);location.reload()}
+$('month').value=today().slice(0,7);$('month').onchange=agenda
+function clock(){$('date').textContent=new Date().toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'})}
+clock();setInterval(clock,30000)
+const saved=city.addresses.find(r=>r[0]===localStorage.home)
+if(saved)choose(saved);else{render();page(0)}
+status();plan();weather()
+if(native){native.sync();setInterval(()=>native.sync(),21600000)}
 </script></html>

@@ -1,6 +1,11 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="fr.spji.collectes" android:versionCode="1" android:versionName="4.12-test1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.spji.cityassistant" android:versionCode="41302" android:versionName="4.13-test2">
 <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
-<application android:allowBackup="false" android:label="SPJI Collectes" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+<uses-permission android:name="android.permission.INTERNET"/>
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+<application android:hardwareAccelerated="false" android:usesCleartextTraffic="false" android:allowBackup="false" android:label="SPJI City Assistant" android:theme="@android:style/Theme.Material.Light.NoActionBar">
 <activity android:name=".Main" android:exported="true">
 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
-</activity></application></manifest>
+</activity>
+<receiver android:name=".Reminders" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver>
+<receiver android:name=".Widget" android:exported="false"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget"/></receiver></application></manifest>

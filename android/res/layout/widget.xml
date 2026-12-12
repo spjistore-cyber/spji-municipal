@@ -1,0 +1,1 @@
+<TextView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/label" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="12dp" android:background="#005946" android:textColor="#ffffff" android:textSize="15sp" android:gravity="center" android:text="SPJI • Collectes"/>

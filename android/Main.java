@@ -1,23 +1,106 @@
-package fr.spji.collectes;
+package com.spji.cityassistant;
 
-import android.app.Activity;
-import android.os.Bundle;
-import android.webkit.WebView;
-import android.view.View;
+import android.app.*;
+import android.os.*;
+import android.webkit.*;
+import android.content.*;
+import android.net.Uri;
+import java.io.*;
+import java.net.*;
+import java.security.*;
+import org.json.*;
+import java.nio.file.*;
 
 public class Main extends Activity {
+    WebView view;
+    static final String BASE="https://spjistore-cyber.github.io/spji-municipal/";
+    static final String MET="https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=49.03&lon=2.47";
+    static final String SITE="https://www.ville-goussainville.fr/";
+    static final String[] LINKS={SITE+"14729-stationnement-et-deplacements.htm",SITE+"16955-les-arretes-de-voirie.htm",
+        "https://www.sigidurs.fr/wp-content/uploads/2025/12/CALENDRIER-2026-8p-GOUSSAINVILLE.pdf",
+        "https://www.calameo.com/read/005578286d80408b7a5de"};
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        WebView browser = new WebView(this);
-        browser.setOnApplyWindowInsetsListener((view, insets) -> {
-            view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
-                            insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
-            return insets;
+        view=new WebView(this);
+        view.setOnApplyWindowInsetsListener((v,i)->{
+            v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());
+            return i;
         });
-        browser.getSettings().setJavaScriptEnabled(true);
-        browser.getSettings().setDomStorageEnabled(true);
-        browser.getSettings().setAllowFileAccess(false);
-        browser.loadUrl("file:///android_asset/index.html");
-        setContentView(browser);
+        WebSettings settings=view.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
+        view.setWebViewClient(new WebViewClient(){
+            public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){return true;}
+        });
+        view.addJavascriptInterface(new Bridge(),"SPJI");
+        setContentView(view);
+        view.loadUrl("file:///android_asset/index.html");
+    }
+    static String read(String url,int limit)throws Exception{
+        HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
+        c.setRequestProperty("User-Agent","SPJI/4.13 github.com/spjistore-cyber/spji-municipal");
+        c.setConnectTimeout(6000); c.setReadTimeout(9000); c.setInstanceFollowRedirects(false);
+        try{
+            if(c.getResponseCode()!=200)throw new IOException();
+            try(InputStream in=c.getInputStream()){
+                ByteArrayOutputStream buf=new ByteArrayOutputStream();
+                byte[] chunk=new byte[8192];
+                for(int n;(n=in.read(chunk))!=-1;){
+                    if(buf.size()+n>limit)throw new IOException();
+                    buf.write(chunk,0,n);
+                }
+                return buf.toString("UTF-8");
+            }
+        }finally{c.disconnect();}
+    }
+    class Bridge {
+        @JavascriptInterface public void link(int i){
+            if(i>=0&&i<LINKS.length)runOnUiThread(()->{
+                try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(LINKS[i])));}
+                catch(ActivityNotFoundException ignored){}
+            });
+        }
+        @JavascriptInterface public void weather(){
+            new Thread(()->{
+                try{
+                    String raw=read(MET,180000);
+                    JSONArray series=new JSONObject(raw).getJSONObject("properties").getJSONArray("timeseries");
+                    JSONObject h=series.getJSONObject(0);
+                    if(Math.abs(java.time.Duration.between(java.time.Instant.parse(h.getString("time")),java.time.Instant.now()).toHours())>2)return;
+                    JSONObject data=h.getJSONObject("data");
+                    int temp=(int)Math.round(data.getJSONObject("instant").getJSONObject("details").getDouble("air_temperature"));
+                    double rain=data.getJSONObject("next_1_hours").getJSONObject("details").getDouble("precipitation_amount");
+                    if(Double.isFinite(rain))runOnUiThread(()->view.evaluateJavascript("forecast("+temp+","+rain+")",null));
+                }catch(Exception ignored){}
+            }).start();
+        }
+        @JavascriptInterface public void sync(){
+            new Thread(()->{
+                try{
+                    String expected=read(BASE+"95280.sha256",128).trim();
+                    String raw=read(BASE+"95280.json",1600000);
+                    byte[] digest=MessageDigest.getInstance("SHA-256").digest(raw.getBytes("UTF-8"));
+                    if(!expected.equals(String.format("%064x",new java.math.BigInteger(1,digest))))return;
+                    JSONObject data=new JSONObject(raw);
+                    if(data.getInt("schema")!=2||!data.getString("code").equals("95280"))return;
+                    runOnUiThread(()->view.evaluateJavascript("refreshCity("+JSONObject.quote(raw)+")",null));
+                }catch(Exception ignored){}
+            }).start();
+        }
+        @JavascriptInterface public void schedule(String dates,String color,boolean enabled){
+            try{
+                JSONArray list=new JSONArray(dates);
+                if(list.length()>120||!color.matches("#[0-9a-fA-F]{6}"))return;
+                for(int i=0;i<list.length();i++)java.time.LocalDate.parse(list.getString(i));
+                getSharedPreferences("prefs",0).edit().putString("dates",dates).putString("color",color).putBoolean("enabled",enabled).apply();
+                Reminders.plan(Main.this);
+                Widget.refresh(Main.this);
+                if(enabled&&Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)
+                    runOnUiThread(()->requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},7));
+            }catch(Exception ignored){}
+        }
     }
 }
