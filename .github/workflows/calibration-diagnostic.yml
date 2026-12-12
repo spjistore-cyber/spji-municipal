@@ -124,6 +124,22 @@ jobs:
                       print('Strict weekday labels',i+1,region,json.dumps(weekday_labels(page,tuple(clip))))
                       print('Legend swatches',i+1,region,json.dumps(swatch_candidates(page,tuple(clip))))
                       print('Resolved legend',i+1,region,json.dumps(resolve_swatches(page,tuple(clip))))
+                  if i==2 and len(subset)>=8 and m is not None:
+                      legends=resolve_swatches(page,tuple(clip))
+                      center=np.array([p[0] for p in pairs]).mean(0)
+                      fields=[]
+                      for legend in legends:
+                          delta=rgb.astype(np.float32)-np.array(legend['rgb'],dtype=np.float32)
+                          mask=(np.linalg.norm(delta,axis=2)<35).astype(np.uint8)
+                          if mask.any():
+                              fields.append((legend,cv2.distanceTransform(1-mask,cv2.DIST_L2,5)))
+                      for row in rows:
+                          if (norm(row['rue']),row['numero'].lower()) not in [('avenue gambetta','34'),('rue louis blanc','3 bis')]: continue
+                          xy=((np.array(row['lonlat'])-center)/scale)@m[:,:2].T+m[:,2]
+                          x,y=np.rint((xy-np.array([clip.x0,clip.y0]))*2).astype(int)
+                          if 0<=x<pix.width and 0<=y<pix.height:
+                              ranked=sorted([(float(field[y,x])/2,legend['label']) for legend,field in fields])
+                              print('Reference address candidate',region,row['rue'],row['numero'],ranked)
                   candidate=propose(subset,streets)
                   report.append(dict(page=i+1,region=region,matched_labels=len(subset),candidate=candidate))
                   print('Page',i+1,region,'matched labels',len(subset),'candidate',bool(candidate))
