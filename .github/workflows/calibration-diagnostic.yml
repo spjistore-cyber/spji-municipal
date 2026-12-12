@@ -120,8 +120,9 @@ jobs:
                                   legend.append({'text':value,'box':list(line['bbox'])})
                       print('Legend evidence',i+1,region,json.dumps(legend,ensure_ascii=False))
                   if len(subset)>=8:
-                      from legend_reader import weekday_labels
+                      from legend_reader import weekday_labels, swatch_candidates
                       print('Strict weekday labels',i+1,region,json.dumps(weekday_labels(page,tuple(clip))))
+                      print('Legend swatches',i+1,region,json.dumps(swatch_candidates(page,tuple(clip))))
                   candidate=propose(subset,streets)
                   report.append(dict(page=i+1,region=region,matched_labels=len(subset),candidate=candidate))
                   print('Page',i+1,region,'matched labels',len(subset),'candidate',bool(candidate))
