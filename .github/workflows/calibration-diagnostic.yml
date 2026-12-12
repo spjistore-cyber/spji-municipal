@@ -18,7 +18,7 @@ jobs:
       - run: pip install requests pymupdf numpy opencv-python-headless
       - run: python municipal-server/ban_addresses.py 95280 diagnostic
       - working-directory: municipal-server
-        run: python -m unittest test_auto_calibration
+        run: python -m unittest test_auto_calibration test_legend_reader
       - working-directory: municipal-server
         run: |
           python - <<'PY'
@@ -119,6 +119,9 @@ jobs:
                               if any(day in value.casefold() for day in ('lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche','bac','collecte')):
                                   legend.append({'text':value,'box':list(line['bbox'])})
                       print('Legend evidence',i+1,region,json.dumps(legend,ensure_ascii=False))
+                  if len(subset)>=8:
+                      from legend_reader import weekday_labels
+                      print('Strict weekday labels',i+1,region,json.dumps(weekday_labels(page,tuple(clip))))
                   candidate=propose(subset,streets)
                   report.append(dict(page=i+1,region=region,matched_labels=len(subset),candidate=candidate))
                   print('Page',i+1,region,'matched labels',len(subset),'candidate',bool(candidate))
