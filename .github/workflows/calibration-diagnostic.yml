@@ -60,6 +60,18 @@ jobs:
                           if m is not None:
                               err=np.linalg.norm(a@m[:,:2].T+m[:,2]-b,axis=1)
                               print('Residuals',i+1,region,'inliers',int(mask.sum()),'of',len(pairs),'median points',round(float(np.median(err)),2),'max points',round(float(err.max()),2))
+                  # Independent check: compare each label to actual BAN address points,
+                  # not just the median street coordinate. Diagnostic only.
+                  if len(pairs)>=4 and np.all(scale>0) and m is not None:
+                      center=np.array([p[0] for p in pairs]).mean(0)
+                      geo_by_name={norm(k):v for k,v in groups.items()}
+                      distances=[]
+                      for l in subset:
+                          pts=np.array(geo_by_name[norm(l['text'])])
+                          projected=((pts-center)/scale)@m[:,:2].T+m[:,2]
+                          target=np.array([(l['box'][0]+l['box'][2])/2,(l['box'][1]+l['box'][3])/2])
+                          distances.append(float(np.linalg.norm(projected-target,axis=1).min()))
+                      print('Address geometry',i+1,region,'median nearest points',round(float(np.median(distances)),2),'within 5',sum(d<=5 for d in distances),'of',len(distances))
                   candidate=propose(subset,streets)
                   report.append(dict(page=i+1,region=region,matched_labels=len(subset),candidate=candidate))
                   print('Page',i+1,region,'matched labels',len(subset),'candidate',bool(candidate))
