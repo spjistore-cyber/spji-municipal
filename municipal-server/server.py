@@ -96,13 +96,13 @@ def refresh():
     if s['url']==PDF:
      try:
       ban=ROOT/'ban/95280.json'
-      if ban.exists() and time.time()-ban.stat().st_mtime < 86400:
+      if ban.exists() and 0 <= time.time()-json.loads(ban.read_text())['downloaded_at'] < 86400:
        addresses=json.loads(ban.read_text())['rows']
       else:
        from ban_addresses import download
        try: addresses=download('95280')
        except Exception:
-        if not ban.exists(): raise
+        if not ban.exists() or not 0 <= time.time()-json.loads(ban.read_text())['downloaded_at'] < 604800: raise
         addresses=json.loads(ban.read_text())['rows']
       export_city(ROOT,addresses,raw)
      except Exception as e: print('Goussainville:',str(e),flush=True)

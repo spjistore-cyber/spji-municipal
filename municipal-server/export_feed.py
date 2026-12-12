@@ -8,6 +8,8 @@ def export(target):
     payload=feed()
     from server import goussainville_feed
     city = goussainville_feed()
+    from feed_guard import check_feed
+    check_feed(city)
     for name,value in [('95280.json',city),('feed.json',payload),('coverage.json',coverage_report()),('health.json',health())]:
         tmp=target/(name+'.tmp'); tmp.write_text(json.dumps(value,ensure_ascii=False),encoding='utf-8'); tmp.replace(target/name)
     import hashlib

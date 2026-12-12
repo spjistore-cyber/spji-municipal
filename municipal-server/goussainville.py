@@ -90,6 +90,8 @@ def generate(rows, raw):
 
 def export_city(target, rows, raw):
     result = generate(rows, raw)
+    from feed_guard import check_feed
+    check_feed(result)
     tmp = Path(target)/'95280.tmp'
     tmp.write_text(json.dumps(result, ensure_ascii=False, separators=(',',':')),encoding='utf8')
     tmp.replace(Path(target)/'95280.json')
