@@ -11,7 +11,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path='/usr/bin/chromium')
     p = browser.new_page(viewport=dict(width=360,height=800))
     errors = []
-    p.on('pageerror', lambda e: errors.append(str(e)))
+    p.on('pageerror', lambda e: errors.append(e.stack))
     p.route("https://app.test/**", lambda route: route.fulfill(path=Path(folder)/"assets"/route.request.url.split("/")[-1]))
     p.goto("https://app.test/index.html")
     assert p.locator('#cards article').count()==1
@@ -34,5 +34,38 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     p.evaluate('page(1)')
     p.fill('#address','xyzxyzxyz')
     assert p.locator('#cards article').count()==1
+    p.click('#endSearch')
+    p.evaluate('page(1)')
+    p.click('#pin')
+    p.set_viewport_size(dict(width=320,height=300))
+    p.fill('#address','34 av gamb')
+    assert not p.is_visible('nav')
+    choice=p.locator('#matches button').first
+    assert choice.bounding_box()['y']+choice.bounding_box()['height']<300
+    choice.click()
+    assert p.is_visible('nav')
+    assert 'Ordures mercredi' in p.inner_text('#sector')
+    assert 'Tri mardi' in p.inner_text('#sector')
+    p.evaluate('page(1)')
+    p.click('#pin')
+    p.reload()
+    p.evaluate('page(1)')
+    assert p.locator('#homes small').count()==2
+    p.locator('#homes button').first.click()
+    assert p.input_value('#address')==row[0]
+    ics=p.evaluate("ical('2027-01')")
+    assert 'DTSTART;VALUE=DATE:20270107' in ics and 'DTEND;VALUE=DATE:20270108' in ics
+    assert 'Louis' not in ics and 'Encombrants' not in ics
+    assert ics.count('BEGIN:VEVENT')==9
+    assert not p.evaluate("ical('2028-01')")
+    assert p.evaluate('valid(city)')
+    p.evaluate("refreshCity(JSON.stringify({...city,green:['2027-02-31']}))")
+    assert p.evaluate('city.green.length>50')
+    assert not p.evaluate('valid({...city,code:"12345"})')
+    assert not p.evaluate('valid({...city,addresses:city.addresses.slice(1).concat([city.addresses[1]])})')
+    p.evaluate('page(1)')
+    p.locator('#homes button').nth(1).click()
+    assert p.locator('#homes small').count()==1
     assert not errors, errors
+    print('OK 320px, favoris, retour à la première adresse, export ICS, contrôles du flux')
     print('OK APK: recherche BAN, 4 flux, changement année, rendez-vous, Jour J, largeur 360, persistance, saisie inconnue')

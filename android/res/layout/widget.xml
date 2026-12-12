@@ -1,1 +1,4 @@
-<TextView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/label" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="12dp" android:background="#005946" android:textColor="#ffffff" android:textSize="15sp" android:gravity="center" android:text="SPJI • Collectes"/>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/panel" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="6dp" android:orientation="vertical" android:gravity="center" android:background="#005946">
+<ImageView android:id="@+id/counter" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter"/>
+<TextView android:id="@+id/label" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#ffffff" android:textSize="13sp" android:gravity="center" android:text="SPJI • Collectes"/>
+</LinearLayout>

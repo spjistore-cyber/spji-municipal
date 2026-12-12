@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="fr"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>SPJI • Goussainville</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f0f5f7;color:#11344a;font:16px/1.45 system-ui}
@@ -33,6 +34,17 @@ input[type=color]{height:48px;padding:5px}
 [hidden]{display:none!important}.large,.large p,.large small,.large label,.large h2{font-size:19px}
 #weather{max-width:76%;font-size:14px}#where{font-weight:bold;color:#006652}
 #parking svg{width:100%}#date{font-size:13px}
+#homes button{margin:4px 0}
+#homes small{margin:6px 0}
+#matches button{border-left:4px solid #00755a}
+#export,#pin{background:#006854;color:white;text-align:center;border:0}
+body.finding header,body.finding nav,body.finding #home,body.finding footer,body.finding #savedHomes{display:none}
+body.finding main{padding-top:8px}
+body.finding #lookup{display:block}
+#endSearch{display:none}
+body.finding #endSearch{display:inline;width:auto;float:right;min-height:32px;padding:4px;font-size:14px}
+#address{min-height:48px}
+button:focus-visible,input:focus-visible{outline:3px solid #028c78}
 </style>
 <header><svg viewBox="0 0 124 120" aria-hidden="true">
 <path fill="#40bb91" d="M0 105L60 79L124 94V120H0Z"/>
@@ -44,16 +56,17 @@ input[type=color]{height:48px;padding:5px}
 <path stroke="#16615d" stroke-width="6" stroke-dasharray="7 6" d="M29 60V98M39 54V94M68 71V109M81 64V101M101 67V99"/>
 </svg><div><small>SPJI CITY ASSISTANT</small><h1>Goussainville</h1><div id="date"></div><div id="weather">95190 · Val-d’Oise</div></div></header>
 <main><div id="where"></div><div id="lookup">
-<label for="address">Mon adresse</label>
+<button id="endSearch">Fermer</button><label for="address">Mon adresse</label>
 <input id="address" type="search" autocomplete="off" placeholder="Numéro et nom de voie">
 <div id="matches"></div>
 <p id="info"></p>
-<canvas id="map" width="640" height="320" aria-label="Plan local des points BAN et position sélectionnée" hidden></canvas><p id="legend" hidden>Plan BAN · nord en haut · point rouge à l’adresse choisie</p></div>
+<section id="savedHomes"><button id="pin">Enregistrer cette adresse</button><div id="homes"></div></section>
+<canvas id="map"  width="640" height="320" aria-label="Plan local des points BAN et position sélectionnée" hidden></canvas><p id="legend" hidden>Plan BAN · nord en haut · point rouge à l’adresse choisie</p></div>
 <section id="home"><p id="sector"></p><label for="day">Prochaines collectes à partir du</label>
 <input id="day" type="date" min="2026-01-01" max="2027-12-31">
 <section id="cards" aria-live="polite"></section>
 </section>
-<section id="calendar" hidden><h2>Mon calendrier</h2><input aria-label="Mois" type="month" id="month" min="2026-01" max="2027-12"><div id="monthgrid"></div><div id="events"></div></section>
+<section id="calendar" hidden><h2>Mon calendrier</h2><input aria-label="Mois" type="month" id="month" min="2026-01" max="2027-12"><button id="export">Exporter ce mois en .ics</button><p id="exportState" role="status"></p><div id="monthgrid"></div><div id="events"></div></section>
 <section id="parking" hidden><h2>Stationnement · Goussainville</h2>
 <svg viewBox="0 0 300 94" role="img" aria-label="Exemple de numérotation des deux côtés d’une rue"><rect width="300" height="94" rx="14" fill="#35525b"/><path stroke="white" stroke-dasharray="15 8" d="M0 47H300"/><g fill="white" text-anchor="middle" font-size="15"><text x="150" y="29">Impair · 1 · 3 · 5 · 7</text><text x="150" y="77">Pair · 2 · 4 · 6 · 8</text></g></svg>
 <div id="rule"></div><p>Rue non vérifiée. Aucune autorisation déduite. Les panneaux et arrêtés priment. La mairie ne précise pas ici l’heure de bascule.</p>
@@ -66,10 +79,10 @@ input[type=color]{height:48px;padding:5px}
 <p>Prévision locale CC BY 4.0 · coordonnées de la commune uniquement. Une connexion transmet votre adresse IP au fournisseur.</p>
 <h2>Couleur des couvercles</h2><div id="palette"></div>
 <p>Gris et jaune selon le Sigidurs. Bleu pour les végétaux selon le propriétaire SPJI. Le Sigidurs indique le vert dans ses consignes générales.</p>
-<button id="reset">Effacer mes données locales</button></section>
+<p>Les favoris restent sur cet appareil. L’export contient les dates et types de collecte, sans adresse. Les événements de secteur sont indicatifs.</p><button id="reset">Effacer mes données locales</button></section>
 <footer><div id="sync"></div>Estimations par secteur à vérifier sur la carte du Sigidurs. Les reports exceptionnels peuvent modifier les jours habituels.
 <details><summary>Sources et confidentialité</summary>
-<p>Adresses de la Base Adresse Nationale (Licence Ouverte 2.0). Recherche hors ligne. L’adresse choisie reste sur cet appareil. Effacez le champ pour l’oublier.</p>
+<p>Adresses de la Base Adresse Nationale (Licence Ouverte 2.0). Recherche hors ligne. L’adresse choisie reste sur cet appareil. Les réglages permettent de supprimer les données. Le contrôle automatique des calendriers contacte GitHub avec le code de la commune. Le service peut recevoir votre IP. Les sources externes s’ouvrent dans le navigateur.</p>
 <button onclick="link(2)">Sigidurs 2026 ↗</button><button onclick="link(3)">Sigidurs 2027 ↗</button></details></footer>
 </main><nav aria-label="Navigation">
 <button onclick="page(0)"><i>⌂</i>Accueil</button><button onclick="page(1)"><i>⌖</i>Adresse</button><button onclick="page(2)"><i>▦</i>Agenda</button><button onclick="page(3)"><i>Ⓟ</i>Parking</button><button onclick="page(4)"><i>⚙</i>Réglages</button></nav>
@@ -79,7 +92,7 @@ const $=id=>document.getElementById(id)
 const bundled=city
 function valid(d){
  return d.schema===2&&d.code==='95280'&&d.validUntil==='2027-12-31'&&Date.parse(d.generated)>=Date.parse(bundled.generated)&&Date.parse(d.generated)<=Date.now()+86400000&&
- d.addresses.length>6000&&d.addresses.length<15000&&d.addresses.every(a=>a.length===6&&typeof a[0]==='string'&&a[0].length<200&&a.slice(1,4).every((n,i)=>Number.isInteger(n)&&n>=-1&&n<=(i===2?2:6))&&a[4]>2&&a[4]<3&&a[5]>48&&a[5]<50)&&
+ Array.isArray(d.addresses)&&new Set(d.addresses.map(a=>a[0])).size===d.addresses.length&&d.addresses.length>6000&&d.addresses.length<15000&&d.addresses.every(a=>a.length===6&&typeof a[0]==='string'&&a[0].length<200&&a.slice(1,4).every((n,i)=>Number.isInteger(n)&&n>=-1&&(i===0?n<=5:i===1?[-1,0,1,6].includes(n):n<=2))&&a[4]>2&&a[4]<3&&a[5]>48&&a[5]<50)&&
  d.weekly.length===7&&d.bulky.length===3&&[d.green,...d.weekly,...d.bulky].every(a=>a.length>0&&a.length<=365&&a.every((v,i)=>typeof v==='string'&&/^202[67]-[01]\d-[0-3]\d$/.test(v)&&new Date(v).toISOString().slice(0,10)===v&&(!i||a[i-1]<v)))&&JSON.stringify(d.green)===JSON.stringify(bundled.green)
 }
 try{const data=JSON.parse(localStorage.feed);if(valid(data))city=data}catch(e){}
@@ -92,14 +105,26 @@ let selected,auto=true
 day.value=today()
 day.onchange=()=>{auto=false;render()}
 setInterval(()=>{if(auto&&day.value!==today()){day.value=today();render()}},30000)
+function finishSearch(){
+ document.body.classList.remove('finding')
+ field.blur()
+}
+field.onfocus=()=>{document.body.classList.add('finding');window.scrollTo(0,0);field.select()}
+$('endSearch').onclick=()=>{
+ finishSearch()
+ const old=city.addresses.find(a=>a[0]===localStorage.home)
+ if(old)choose(old);else{field.value='';$('matches').textContent='';render();page(0)}
+}
 function choose(row){
+ finishSearch()
  selected=row;page(0);field.value=row[0];$('matches').textContent=''
- try{localStorage.setItem('home',row[0])}catch(e){}
+ try{localStorage.setItem('home',row[0]);updateWidget()}catch(e){}
  render()
 }
 field.oninput=()=>{
+ $('pin').hidden=true
  selected=null;$('map').hidden=$('legend').hidden=true
- try{localStorage.removeItem('home')}catch(e){}
+ if(!field.value.trim()){localStorage.removeItem('home');updateWidget()}
  const words=normalize(field.value).split(' ').filter(Boolean)
  const list=$('matches');list.textContent=''
  if(words.length)for(let i=0;i<index.length&&list.children.length<6;i++){
@@ -154,7 +179,7 @@ function bin(c){
  return '<svg aria-hidden="true" width="38" height="55" viewBox="0 0 42 60"><path fill="#68818a" d="M5 13L9 52L29 55L36 49L39 10Z"/><path fill="#abbcbf" d="M5 13L29 17V55L9 52Z"/><path stroke="#d7e3e3" stroke-width="2" d="M12 23L14 44M22 24L23 45"/><circle cx="30" cy="52" r="5" fill="#22364a"/><path fill="'+c+'" stroke="#19384e" d="M2 14V9L13 3L40 6V12L29 19Z"/><path fill="#fff" opacity=".35" d="M3 9L13 3L40 6L29 13Z"/></svg>'
 }
 function link(i){if(native)native.link(i)}
-function plan(){if(native)native.schedule(JSON.stringify(city.green),colors[2],$('notify').checked)}
+function plan(){updateWidget();if(native)native.schedule(JSON.stringify(city.green),colors[2],$('notify').checked)}
 function forecast(t,r){if($('wx').checked)$('weather').textContent=t+' °C · '+(r>0?'Pluie prévue · '+r+' mm':'Sec dans l’heure')+' · MET Norway'}
 function weather(){
  $('weather').textContent=$('wx').checked?'Météo indisponible · MET Norway':'95190 · Val-d’Oise'
@@ -169,11 +194,18 @@ function map(){
  for(const r of city.addresses)ctx.fillRect(320+(r[4]-selected[4])*36500,160-(r[5]-selected[5])*55600,4,4)
  ctx.beginPath();ctx.arc(320,160,12,0,7);ctx.fillStyle='#c13442';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=4;ctx.stroke()
 }
+function flows(row){
+ return row?[city.weekly[row[1]],city.weekly[row[2]],city.green,city.bulky[row[3]]]:[null,null,city.green]
+}
+function updateWidget(){
+ if(!native)return
+ native.widget(JSON.stringify(flows(selected).map(a=>a||[])),JSON.stringify(colors))
+}
 function agenda(){
  const m=$('month').value,grid=$('monthgrid')
  grid.textContent='';$('events').textContent=''
  if(!/^202[67]-\d\d$/.test(m))return
- const dates=selected?[city.weekly[selected[1]],city.weekly[selected[2]],city.green,city.bulky[selected[3]]]:[null,null,city.green]
+ const dates=flows(selected);$('exportState').textContent=''
  const first=new Date(m+'-01T12:00Z')
  for(const w of 'LMMJVSD'){const cell=document.createElement('span');cell.textContent=w;grid.appendChild(cell)}
  for(let j=0;j<(first.getUTCDay()+6)%7;j++)grid.appendChild(document.createElement('i'))
@@ -192,6 +224,30 @@ function agenda(){
  }
  if(!selected||selected.slice(1,3).includes(-1))$('events').append('Les flux sans secteur identifié ne figurent pas dans cette liste.')
 }
+function ical(month){
+ if(!/^202[67]-(0[1-9]|1[0-2])$/.test(month))return ''
+ const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SPJI//City Assistant//FR','CALSCALE:GREGORIAN']
+ const items=[]
+ flows(selected).forEach((dates,i)=>(dates||[]).filter(d=>d.startsWith(month+'-')).forEach(d=>items.push([d,i])))
+ if(!items.length)return ''
+ for(const [d,i] of items.sort()){
+  const ymd=d.replace(/-/g,'')
+  const end=new Date(Date.parse(d)+86400000).toISOString().slice(0,10).replace(/-/g,'')
+  const note=i===0?'Sortir avant '+(selected[1]>=4?'9 h':'12 h')+' le jour même':'Sortir la veille au soir'
+  lines.push('BEGIN:VEVENT','UID:'+ymd+'-'+i+'@cityassistant.spji','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+ymd,
+    'DTEND;VALUE=DATE:'+end,'SUMMARY:'+names[i]+(i===2?'':' (estimation)'),'DESCRIPTION:'+note,'TRANSP:TRANSPARENT','END:VEVENT')
+ }
+ return lines.concat(['END:VCALENDAR','']).join('\r\n')
+}
+$('export').onclick=()=>{
+ const body=ical($('month').value)
+ $('exportState').textContent=body?'Choisissez un emplacement.':'Aucune collecte datée à exporter.'
+ if(body&&native)native.exportMonth(body,$('month').value)
+}
+function exportDone(result){
+ $('exportState').textContent=['Export annulé.','Calendrier enregistré.','Impossible d’enregistrer le calendrier.'][result]
+}
 function parking(d){
  const date=new Date(d+'T12:00Z'),n=date.getUTCDate(),odd=n<=15
  date.setUTCDate(odd?16:1)
@@ -199,10 +255,42 @@ function parking(d){
  const count=Math.round((date-new Date(d+'T12:00Z'))/86400000)
  $('rule').innerHTML='<article><div class="ring" style="--c:#00765c;--p:'+count*6+'%"><b>J−'+count+'</b></div><div>Si alternance applicable<br><b>'+(odd?'Impair → pair':'Pair → impair')+'</b><br>Quinzaine du '+date.toLocaleDateString('fr-FR',{timeZone:'UTC'})+'</div></article>'
 }
+function savedRows(){
+ let list=[]
+ try{list=JSON.parse(localStorage.favorites||'[]')}catch(e){}
+ if(!Array.isArray(list))return []
+ return list.slice(0,20).map(label=>city.addresses.find(r=>r[0]===label)).filter(Boolean)
+}
+function showHomes(){
+ const list=savedRows()
+ $('pin').hidden=!selected||list.some(r=>r[0]===selected[0])||list.length>=20
+ $('homes').textContent=''
+ for(const row of list){
+  const button=document.createElement('button')
+  button.textContent=row[0]
+  button.onclick=()=>choose(row)
+  const hint=document.createElement('small')
+  const dates=flows(row).map(a=>a&&a.find(d=>d>=today())).filter(Boolean).sort()
+  hint.textContent=dates.length?'Prochaine date indicative · '+dates[0].split('-').reverse().join('/'):'Calendrier terminé'
+  button.appendChild(hint)
+  const remove=document.createElement('button')
+  remove.textContent='Retirer des favoris'
+  remove.setAttribute('aria-label','Retirer '+row[0]+' des favoris')
+  remove.onclick=()=>{localStorage.favorites=JSON.stringify(list.filter(a=>a!==row).map(a=>a[0]));showHomes()}
+  $('homes').append(button,remove)
+ }
+}
+$('pin').onclick=()=>{
+ if(!selected)return
+ localStorage.favorites=JSON.stringify([...new Set([...savedRows().map(r=>r[0]),selected[0]])].slice(0,20))
+ showHomes()
+}
 function page(n){
+ finishSearch()
+ if(n===0&&!selected){showHomes()}
  ['home','lookup','calendar','parking','settings'].forEach((id,i)=>$(id).hidden=n!==i&&!(i===1&&n===0&&!selected))
  document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-current',String(i===n)))
- if(n===1)map()
+ if(n===1){map();showHomes()}
  if(n===2)agenda()
  if(n===3)parking(today())
  window.scrollTo(0,0)
@@ -213,7 +301,7 @@ function status(){
 function refreshCity(raw){
  try{
   const fresh=JSON.parse(raw)
-  if(!valid(fresh))return; if(fresh.generated<=city.generated){status();document.getElementById('sync').textContent+=' · contrôle réseau effectué';return}
+  if(!valid(fresh)){return} if(Date.parse(fresh.generated)<=Date.parse(city.generated)){status();document.getElementById('sync').textContent+=' · version locale à jour';return}
   localStorage.feed=raw
   city=fresh;index=city.addresses.map(row=>normalize(row[0]))
   selected=city.addresses.find(a=>a[0]===localStorage.home)
@@ -238,7 +326,7 @@ for(const id of ['large','notify','wx']){
  }
 }
 document.body.classList.toggle('large',$('large').checked)
-$('reset').onclick=()=>{localStorage.clear();if(native)native.schedule('[]','#236dd2',false);location.reload()}
+$('reset').onclick=()=>{if(!confirm('Supprimer vos adresses, vos rappels et vos préférences ?'))return;localStorage.clear();if(native)native.widget('[[],[],[],[]]',JSON.stringify(bundled.colors));if(native)native.schedule('[]','#236dd2',false);location.reload()}
 $('month').value=today().slice(0,7);$('month').onchange=agenda
 function clock(){$('date').textContent=new Date().toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'})}
 clock();setInterval(clock,30000)

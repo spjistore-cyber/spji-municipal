@@ -23,6 +23,15 @@ public class Main extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         view=new WebView(this);
+        view.setWebChromeClient(new WebChromeClient(){
+            public boolean onJsConfirm(WebView browser,String url,String message,JsResult answer){
+                new AlertDialog.Builder(Main.this).setMessage(message)
+                .setPositiveButton("Supprimer",(d,w)->answer.confirm())
+                .setNegativeButton("Annuler",(d,w)->answer.cancel())
+                .setOnCancelListener(d->answer.cancel()).show();
+                return true;
+            }
+        });
         view.setOnApplyWindowInsetsListener((v,i)->{
             v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());
             return i;
@@ -57,7 +66,53 @@ public class Main extends Activity {
             }
         }finally{c.disconnect();}
     }
+    private String pendingCalendar;
+    @Override protected void onActivityResult(int request,int result,Intent data){
+        super.onActivityResult(request,result,data);
+        if(request!=81)return;
+        String text=pendingCalendar;
+        pendingCalendar=null;
+        if(result!=RESULT_OK||data==null||data.getData()==null){
+            view.evaluateJavascript("exportDone(0)",null);
+            return;
+        }
+        Uri destination=data.getData();
+        new Thread(()->{
+            try{
+                if(text==null||!"content".equals(destination.getScheme()))throw new IOException();
+                try(OutputStream out=getContentResolver().openOutputStream(destination,"wt")){
+                    out.write(text.getBytes("UTF-8"));
+                }
+                runOnUiThread(()->view.evaluateJavascript("exportDone(1)",null));
+            }catch(Exception e){runOnUiThread(()->view.evaluateJavascript("exportDone(2)",null));}
+        }).start();
+    }
     class Bridge {
+        @JavascriptInterface public void exportMonth(String text,String month){
+            if(text.length()>64000||!text.startsWith("BEGIN:VCALENDAR")||!month.matches("202[67]-(0[1-9]|1[0-2])"))return;
+            runOnUiThread(()->{
+                if(pendingCalendar!=null)return;
+                pendingCalendar=text;
+                Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("text/calendar").putExtra(Intent.EXTRA_TITLE,"SPJI-"+month+".ics");
+                try{startActivityForResult(i,81);}
+                catch(ActivityNotFoundException e){pendingCalendar=null;view.evaluateJavascript("exportDone(2)",null);}
+            });
+        }
+        @JavascriptInterface public void widget(String raw,String palette){
+            try{
+                if(raw.length()>22000||palette.length()>100)return;
+                JSONArray groups=new JSONArray(raw), colors=new JSONArray(palette);
+                if(groups.length()!=4||colors.length()!=4)return;
+                for(int i=0;i<4;i++){
+                    if(!colors.getString(i).matches("#[a-fA-F0-9]{6}"))return;
+                    JSONArray dates=groups.getJSONArray(i);
+                    for(int j=0;j<dates.length();j++)java.time.LocalDate.parse(dates.getString(j));
+                }
+                getSharedPreferences("prefs",0).edit().putString("groups",raw).putString("palette",palette).apply();
+                Widget.refresh(Main.this);
+            }catch(Exception ignored){}
+        }
         @JavascriptInterface public void link(int i){
             if(i>=0&&i<LINKS.length)runOnUiThread(()->{
                 try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(LINKS[i])));}
