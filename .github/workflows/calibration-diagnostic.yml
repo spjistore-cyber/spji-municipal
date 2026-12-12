@@ -135,6 +135,9 @@ jobs:
                               fields.append((legend,cv2.distanceTransform(1-mask,cv2.DIST_L2,5)))
                       from collections import Counter
                       coverage=Counter()
+                      import random
+                      sample=random.Random(95280).sample([v for v in rows if norm(v['rue']) not in ('avenue gambetta','rue louis blanc')],10)
+                      sample_keys={(v['rue'],v['numero']) for v in sample}
                       for row in rows:
                           xy=((np.array(row['lonlat'])-center)/scale)@m[:,:2].T+m[:,2]
                           x,y=np.rint((xy-np.array([clip.x0,clip.y0]))*2).astype(int)
@@ -144,7 +147,7 @@ jobs:
                                   coverage[ranked[0][1]]+=1
                               else:
                                   coverage['ambiguous']+=1
-                              if (norm(row['rue']),row['numero'].lower()) in [('avenue gambetta','34'),('rue louis blanc','3 bis')]:
+                              if (row['rue'],row['numero']) in sample_keys:
                                   print('Reference address candidate',region,row['rue'],row['numero'],ranked)
                           else:
                               coverage['outside_map']+=1
