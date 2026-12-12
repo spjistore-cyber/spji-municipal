@@ -40,9 +40,14 @@ jobs:
                   for line in block.get('lines',[]):
                       value=' '.join(s['text'] for s in line['spans'])
                       if norm(value) in names: labels.append(dict(text=value,box=list(line['bbox'])))
-              candidate=propose(labels,streets)
-              report.append(dict(page=i+1,matched_labels=len(labels),candidate=candidate))
-              print('Page',i+1,'matched labels',len(labels),'candidate',bool(candidate))
+              regions=[('full',labels)]
+              if page.rect.width>page.rect.height:
+                  mid=page.rect.width/2
+                  regions=[('left',[l for l in labels if l['box'][2]<=mid]),('right',[l for l in labels if l['box'][0]>=mid])]
+              for region,subset in regions:
+                  candidate=propose(subset,streets)
+                  report.append(dict(page=i+1,region=region,matched_labels=len(subset),candidate=candidate))
+                  print('Page',i+1,region,'matched labels',len(subset),'candidate',bool(candidate))
           json.dump(dict(source=url,street_count=len(streets),pages=report),open('../diagnostic/calibration.json','w'),indent=2)
           PY
       - uses: actions/upload-artifact@v4
