@@ -1,0 +1,8 @@
+__pycache__/
+*.idsig
+*.jks
+*.keystore
+*.p12
+*.pass
+municipal-server/data/
+public-feed/

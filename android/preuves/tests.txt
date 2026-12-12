@@ -1,0 +1,27 @@
+test_affine (test_auto_calibration.CalibrationTests.test_affine) ... ok
+test_collinear (test_auto_calibration.CalibrationTests.test_collinear) ... ok
+test_insufficient (test_auto_calibration.CalibrationTests.test_insufficient) ... ok
+test_conflict (test_calendar_agents.AgentTests.test_conflict) ... ok
+test_explicit (test_calendar_agents.AgentTests.test_explicit) ... ok
+test_unknown (test_calendar_agents.AgentTests.test_unknown) ... ok
+test_candidates_not_verified (test_coverage.Coverage.test_candidates_not_verified) ... ok
+test_directory (test_coverage.Coverage.test_directory) ... ok
+test_api_unavailable_and_ready (test_goussainville.CalendarTests.test_api_unavailable_and_ready) ... ok
+test_bulky (test_goussainville.CalendarTests.test_bulky) ... ok
+test_calendar_replacement (test_goussainville.CalendarTests.test_calendar_replacement) ... ok
+test_changed_pdf (test_goussainville.CalendarTests.test_changed_pdf) ... ok
+test_green (test_goussainville.CalendarTests.test_green) ... ok
+test_isolated_point (test_goussainville.CalendarTests.test_isolated_point) ... ok
+test_reject_ambiguous_and_remote (test_goussainville.CalendarTests.test_reject_ambiguous_and_remote) ... ok
+test_rollover (test_goussainville.CalendarTests.test_rollover) ... ok
+test_exact_days (test_legend_reader.LegendTests.test_exact_days) ... ok
+test_other_region (test_legend_reader.LegendTests.test_other_region) ... ok
+test_map (test_map_agents.MapTests.test_map) ... ok
+test_dates (test_server.Tests.test_dates) ... ok
+test_pdf (test_server.Tests.test_pdf) ... ok
+test_scope (test_server.Tests.test_scope) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.120s
+
+OK

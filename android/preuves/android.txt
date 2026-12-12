@@ -1,0 +1,14 @@
+    versionCode=41303 minSdk=26 targetSdk=35
+12-12 23:14:51.260  1844  1881 I ActivityManager: Displayed com.spji.cityassistant/.Main: +6s928ms
+12-12 23:17:00.885  1844  1881 I ActivityManager: Displayed com.spji.cityassistant/.Main: +6s442ms
+12-12 23:20:46.139  1844  1881 I ActivityManager: Displayed com.spji.cityassistant/.Main: +7s307ms
+BAN 7832 couverture par flux [5708, 6947, 6806]
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+OK APK: recherche BAN, 4 flux, changement année, rendez-vous, Jour J, largeur 360, persistance, saisie inconnue

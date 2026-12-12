@@ -16,4 +16,6 @@ def export(target):
     (target/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>SPJI municipal</title><h1>SPJI municipal</h1><p>Consultez coverage.json pour la couverture effective.</p>',encoding='utf-8')
     return len(payload['records'])
 if __name__=='__main__':
+    from monitor import check
+    check()
     refresh(); print('Records exported:',export(sys.argv[1]))

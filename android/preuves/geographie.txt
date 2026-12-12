@@ -1,0 +1,5 @@
+12 cas, ordre du cahier des charges [[1, 6], [1, 6], [0, 1], [2, 0], [1, 6], [1, 6], [1, 6], [-1, 1], [-1, 1], [2, 0], [0, 1], [0, 1]]
+10 OM, tri, deux 8 10 8
+30 OM, tri, deux 23 29 23
+100 OM, tri, deux 82 96 82
+7832 OM, tri, deux 5708 6947 5413

@@ -40,3 +40,15 @@ class CalendarTests(unittest.TestCase):
             self.assertEqual(error.exception.status_code,503)
             (Path(folder)/'95280.json').write_text('{"schema":1}')
             self.assertEqual(server.goussainville_feed(),{'schema':1})
+
+    def test_calendar_replacement(self):
+        from monitor import check
+        def fake(url,hosts):
+            return b'https://www.calameo.com/subscriptions/123' if 'sigidurs' in url else b'{"content":{"list":[]}}'
+        with self.assertRaises(ValueError):
+            check(fake)
+
+    def test_isolated_point(self):
+        from goussainville import crosscheck
+        rows=[dict(rue='A',lonlat=[2+i/100000,49]) for i in range(5)]
+        self.assertEqual(crosscheck(rows,[1,1,2,1,-1]),[1,1,-1,1,-1])
