@@ -87,6 +87,18 @@ jobs:
                           pred=((pts-c)/s)@fit[:,:2].T+fit[:,2]
                           held.append(float(np.linalg.norm(pred-np.array(pairs[k][1]),axis=1).min()))
                       if held: print('Held-out streets',i+1,region,'within 5',sum(d<=5 for d in held),'of',len(pairs),'max',round(max(held),2))
+                  # Inspect vector stroke palette for sector extraction.
+                  from collections import Counter
+                  palette=Counter()
+                  for drawing in page.get_drawings():
+                      rect=drawing['rect']
+                      if region=='left' and rect.x1>page.rect.width/2: continue
+                      if region=='right' and rect.x0<page.rect.width/2: continue
+                      color=drawing.get('color')
+                      if color and len(color)==3 and max(color)-min(color)>.15:
+                          rgb=tuple(round(c*255) for c in color)
+                          palette[rgb]+=1
+                  print('Vector palette',i+1,region,palette.most_common(12))
                   candidate=propose(subset,streets)
                   report.append(dict(page=i+1,region=region,matched_labels=len(subset),candidate=candidate))
                   print('Page',i+1,region,'matched labels',len(subset),'candidate',bool(candidate))
