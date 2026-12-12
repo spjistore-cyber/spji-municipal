@@ -6,13 +6,13 @@ from server import refresh, feed, coverage_report, health
 def export(target):
     target=Path(target); target.mkdir(parents=True,exist_ok=True)
     payload=feed()
-    from server import ROOT, fetch
-    from goussainville import export_city, PDF
-    ban = ROOT / "ban/95280.json"
-    if ban.exists():
-        export_city(target, json.loads(ban.read_text())["rows"], fetch(PDF, {"www.sigidurs.fr"}))
-    for name,value in [('feed.json',payload),('coverage.json',coverage_report()),('health.json',health())]:
+    from server import goussainville_feed
+    city = goussainville_feed()
+    for name,value in [('95280.json',city),('feed.json',payload),('coverage.json',coverage_report()),('health.json',health())]:
         tmp=target/(name+'.tmp'); tmp.write_text(json.dumps(value,ensure_ascii=False),encoding='utf-8'); tmp.replace(target/name)
+    import hashlib
+    digest = hashlib.sha256((target/"95280.json").read_bytes()).hexdigest()
+    (target/"95280.sha256").write_text(digest)
     (target/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>SPJI municipal</title><h1>SPJI municipal</h1><p>Consultez coverage.json pour la couverture effective.</p>',encoding='utf-8')
     return len(payload['records'])
 if __name__=='__main__':

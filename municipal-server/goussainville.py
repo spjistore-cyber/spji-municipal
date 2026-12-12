@@ -78,8 +78,14 @@ def generate(rows, raw):
     xy = (np.array([r['lonlat'] for r in rows]) - [2.47, 49.03]) * 10000
     with fitz.open(stream=raw, filetype='pdf') as doc:
         maps = [sectors(doc, np.c_[xy, np.ones(len(rows))], p) for p in MAPS]
-    addresses = [[r['numero']+' '+r['rue'], *values] for r, *values in zip(rows, *maps)]
-    return dict(schema=1, sources=[PDF, BOOK], addresses=sorted(addresses), **schedules())
+    maps = [crosscheck(rows, v) for v in maps]
+    addresses = [[r['numero']+' '+r['rue'], *values, *r['lonlat']] for r, *values in zip(rows, *maps)]
+    from datetime import datetime, timezone
+    return dict(schema=2, code='95280', validUntil='2027-12-31',
+                generated=datetime.now(timezone.utc).isoformat(timespec='seconds'),
+                colors=['#475663','#f4c21c','#236dd2','#627381'],
+                colorOrigin=['Sigidurs','Sigidurs','Propriétaire SPJI, à confirmer localement','Neutre'],
+                sources=[PDF, BOOK], addresses=sorted(addresses), **schedules())
 
 
 def export_city(target, rows, raw):
@@ -91,8 +97,28 @@ def export_city(target, rows, raw):
           [sum(r[i]>=0 for r in result['addresses']) for i in (1,2,3)])
 
 
+def crosscheck(rows, values):
+    """Compare only immediate neighbours on the same road, within 55 metres."""
+    from collections import defaultdict
+    groups = defaultdict(list)
+    for i, row in enumerate(rows):
+        groups[row['rue']].append(i)
+    out = list(values)
+    for ids in groups.values():
+        pos = np.array([rows[i]['lonlat'] for i in ids]) * [73000,111200]
+        for j,i in enumerate(ids):
+            dist = np.linalg.norm(pos-pos[j], axis=1)
+            near = [values[ids[k]] for k in np.argsort(dist)[:9]
+                    if k!=j and dist[k]<55 and values[ids[k]]>=0]
+            if len(near)>=3 and values[i]>=0 and values[i] not in near:
+                out[i] = -1
+    return out
+
+
 if __name__ == '__main__':
     import sys
     from ban_addresses import download
     from server import fetch
     export_city(sys.argv[1], download('95280'), fetch(PDF, {'www.sigidurs.fr'}))
+
+

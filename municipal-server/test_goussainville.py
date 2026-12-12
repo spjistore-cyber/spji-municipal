@@ -28,3 +28,15 @@ class CalendarTests(unittest.TestCase):
     def test_changed_pdf(self):
         with self.assertRaises(ValueError):
             generate([], b'changed')
+
+    def test_api_unavailable_and_ready(self):
+        import server
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        with TemporaryDirectory() as folder, patch.object(server,'ROOT',Path(folder)):
+            with self.assertRaises(server.HTTPException) as error:
+                server.goussainville_feed()
+            self.assertEqual(error.exception.status_code,503)
+            (Path(folder)/'95280.json').write_text('{"schema":1}')
+            self.assertEqual(server.goussainville_feed(),{'schema':1})
