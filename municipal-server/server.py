@@ -63,6 +63,20 @@ def refresh():
      u=item.get('source_url',''); name=norm(urlparse(u).path)
      if urlparse(u).hostname in hosts and name.endswith('.pdf') and str(y) in name and norm(city).replace(' ','-') in name and 'calendrier' in name: sources.append({'url':u,'kind':'pdf'})
    except Exception as e: print('discovery:',city,str(e),flush=True)
+   try:
+    from urllib.parse import urlencode
+    from html.parser import HTMLParser
+    class Links(HTMLParser):
+     def __init__(self): super().__init__(); self.urls=[]
+     def handle_starttag(self,tag,attrs):
+      if tag=='a': self.urls.append(dict(attrs).get('href',''))
+    search='https://www.sigidurs.fr/?'+urlencode({'s':f'calendrier {y} {city}'})
+    parser=Links(); parser.feed(fetch(search,hosts).decode('utf-8',errors='replace'))
+    for href in parser.urls:
+     u=urljoin(search,href); name=norm(urlparse(u).path)
+     if urlparse(u).hostname=='www.sigidurs.fr' and name.endswith('.pdf') and str(y) in name and norm(city).replace(' ','-') in name and 'calendrier' in name:
+      sources.append({'url':u,'kind':'pdf'})
+   except Exception as e: print('HTML discovery:',city,str(e),flush=True)
  unique={}
  for s in sources: unique.setdefault(s['url'],s)
  for s in unique.values():
