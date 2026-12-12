@@ -14,6 +14,7 @@ import java.nio.file.*;
 public class Main extends Activity {
     WebView view;
     static final String BASE="https://spjistore-cyber.github.io/spji-municipal/";
+    static final String FALLBACK="https://raw.githubusercontent.com/spjistore-cyber/spji-municipal/spji/android-collecte/data/";
     static final String MET="https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=49.03&lon=2.47";
     static final String SITE="https://www.ville-goussainville.fr/";
     static final String[] LINKS={SITE+"14729-stationnement-et-deplacements.htm",SITE+"16955-les-arretes-de-voirie.htm",
@@ -45,7 +46,7 @@ public class Main extends Activity {
         c.setConnectTimeout(6000); c.setReadTimeout(9000); c.setInstanceFollowRedirects(false);
         try{
             if(c.getResponseCode()!=200)throw new IOException();
-            try(InputStream in=c.getInputStream()){
+            try(InputStream in=url.endsWith(".gz")?new java.util.zip.GZIPInputStream(c.getInputStream()):c.getInputStream()){
                 ByteArrayOutputStream buf=new ByteArrayOutputStream();
                 byte[] chunk=new byte[8192];
                 for(int n;(n=in.read(chunk))!=-1;){
@@ -79,16 +80,31 @@ public class Main extends Activity {
         }
         @JavascriptInterface public void sync(){
             new Thread(()->{
-                try{
-                    String expected=read(BASE+"95280.sha256",128).trim();
-                    String raw=read(BASE+"95280.json",1600000);
+                for(String origin:new String[]{BASE,FALLBACK})try{
+                    String expected=read(origin+"95280.sha256",128).trim();
+                    String raw=read(origin+"95280.json"+(origin.equals(BASE)?"":".gz"),1600000);
                     byte[] digest=MessageDigest.getInstance("SHA-256").digest(raw.getBytes("UTF-8"));
-                    if(!expected.equals(String.format("%064x",new java.math.BigInteger(1,digest))))return;
+                    if(!expected.equals(String.format("%064x",new java.math.BigInteger(1,digest))))continue;
                     JSONObject data=new JSONObject(raw);
-                    if(data.getInt("schema")!=2||!data.getString("code").equals("95280"))return;
+                    if(data.getInt("schema")!=2||!data.getString("code").equals("95280"))continue;
                     runOnUiThread(()->view.evaluateJavascript("refreshCity("+JSONObject.quote(raw)+")",null));
+                    break;
                 }catch(Exception ignored){}
             }).start();
+        }
+        @JavascriptInterface public void testNotification(){
+            NotificationManager m=getSystemService(NotificationManager.class);
+            if(!m.areNotificationsEnabled()){
+                runOnUiThread(()->{
+                    if(Build.VERSION.SDK_INT>=33)requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},7);
+                    else startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName()));
+                });
+                return;
+            }
+            m.createNotificationChannel(new NotificationChannel("green","Végétaux",3));
+            m.notify(5,new Notification.Builder(Main.this,"green").setSmallIcon(android.R.drawable.ic_popup_reminder)
+                .setContentTitle("SPJI · Test des notifications").setContentText("Le canal de rappel est actif.").setAutoCancel(true)
+                .setContentIntent(Reminders.open(Main.this)).build());
         }
         @JavascriptInterface public void schedule(String dates,String color,boolean enabled){
             try{

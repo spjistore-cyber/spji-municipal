@@ -49,7 +49,7 @@ input[type=color]{height:48px;padding:5px}
 <div id="matches"></div>
 <p id="info"></p>
 <canvas id="map" width="640" height="320" aria-label="Plan local des points BAN et position sélectionnée" hidden></canvas><p id="legend" hidden>Plan BAN · nord en haut · point rouge à l’adresse choisie</p></div>
-<section id="home"><label for="day">Prochaines collectes à partir du</label>
+<section id="home"><p id="sector"></p><label for="day">Prochaines collectes à partir du</label>
 <input id="day" type="date" min="2026-01-01" max="2027-12-31">
 <section id="cards" aria-live="polite"></section>
 </section>
@@ -60,7 +60,7 @@ input[type=color]{height:48px;padding:5px}
 <button onclick="link(0)">Règlement municipal ↗</button><button onclick="link(1)">Arrêtés de voirie ↗</button></section>
 <section id="settings" hidden><h2>Mes préférences</h2>
 <label><input type="checkbox" id="notify"> Rappel végétaux la veille vers 19 h</label>
-<p>Selon autorisation Android et économie de batterie. Aucun rappel sur un secteur estimé.</p>
+<button onclick="if(native)native.testNotification()">Tester les notifications</button><p>Selon autorisation Android et économie de batterie. Aucun rappel sur un secteur estimé.</p>
 <label><input type="checkbox" id="large"> Texte agrandi</label>
 <label><input type="checkbox" id="wx"> Météo communale · MET Norway</label>
 <p>Prévision locale CC BY 4.0 · coordonnées de la commune uniquement. Une connexion transmet votre adresse IP au fournisseur.</p>
@@ -128,6 +128,7 @@ function card(label,color,dates,note,missing='Secteur à vérifier'){
  $('cards').appendChild(el)
 }
 function render(){
+document.getElementById('sector').textContent=selected?'Estimation par secteur · '+[selected[1],selected[2]].map((v,i)=>(i?'Tri ':'Ordures ')+(['lundi','mercredi','vendredi','lundi et jeudi','lundi et jeudi','lundi, mercredi et vendredi','mardi'][v]||'à vérifier')).join(' · '):''
  $('where').textContent=selected?selected[0]:''
  $('cards').textContent=''
  $('info').textContent=selected?'Secteurs estimés · adresse enregistrée sur cet appareil':field.value?$('matches').children.length?'Sélectionnez votre adresse.':'Aucun résultat. Vérifiez le numéro et la voie.':'Choisissez une adresse pour afficher les collectes par secteur.'
@@ -212,7 +213,7 @@ function status(){
 function refreshCity(raw){
  try{
   const fresh=JSON.parse(raw)
-  if(!valid(fresh)||fresh.generated<=city.generated)return
+  if(!valid(fresh))return; if(fresh.generated<=city.generated){status();document.getElementById('sync').textContent+=' · contrôle réseau effectué';return}
   localStorage.feed=raw
   city=fresh;index=city.addresses.map(row=>normalize(row[0]))
   selected=city.addresses.find(a=>a[0]===localStorage.home)
