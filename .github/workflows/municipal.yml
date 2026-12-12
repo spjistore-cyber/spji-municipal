@@ -31,6 +31,13 @@ jobs:
           restore-keys: municipal-
       - run: python -m unittest discover -s . -p 'test_*.py'
         working-directory: municipal-server
+      - name: Refresh official Goussainville addresses
+        working-directory: municipal-server
+        run: |
+          if ! python ban_addresses.py 95280 data; then
+            test -s data/ban/95280.json || exit 1
+            echo "::warning::BAN refresh failed; retaining last downloaded addresses"
+          fi
       - run: python export_feed.py ../public-feed
         working-directory: municipal-server
       - uses: actions/cache/save@v4
