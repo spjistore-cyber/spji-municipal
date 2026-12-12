@@ -42,3 +42,19 @@ def swatch_candidates(page, region, radius=45):
                     candidates.append(dict(rgb=[round(v*255) for v in c],distance=round(distance,2),box=list(r),kind=kind))
         result.append(dict(label,swatches=sorted(candidates,key=lambda x:x['distance'])[:8],verified=False))
     return result
+
+
+def resolve_swatches(page, region):
+    """Match a weekday label to a unique aligned symbol on its left."""
+    rows=[]
+    for label in swatch_candidates(page,region):
+        x0,y0,x1,y1=label['box']
+        eligible=[]
+        for s in label['swatches']:
+            a,b,c,d=s['box']
+            if 0<=x0-c<=15 and abs((b+d-y0-y1)/2)<=5 and 6<=c-a<=16 and 6<=d-b<=16:
+                eligible.append(s)
+        colors={tuple(s['rgb']) for s in eligible}
+        if len(colors)==1:
+            rows.append(dict(weekdays=label['weekdays'],rgb=list(next(iter(colors))),label=label['label'],status='candidate_only'))
+    return rows
