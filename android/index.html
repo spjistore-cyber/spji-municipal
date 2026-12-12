@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPJI • Goussainville</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f5f7;color:#11344a;font:16px/1.45 system-ui}
+main{max-width:560px;margin:auto;padding:22px 18px}
+header{background:#103952;color:white;padding:28px 20px 24px;border-radius:0 0 28px 28px}
+header div{max-width:520px;margin:auto}h1{font-size:29px;letter-spacing:-1px;margin:6px 0}
+small,label{display:block;font-size:13px;font-weight:600}header small{letter-spacing:2px;color:#91e6d3}
+input,button,select{width:100%;border:1px solid #c8d8e0;border-radius:12px;background:white;padding:13px;font:inherit;color:inherit;text-align:left;margin:6px 0}
+button{margin:0;border-radius:6px}button:active{background:#dcf4ee}
+article{background:white;border-radius:20px;margin:12px 0;padding:16px;display:flex;align-items:center;gap:15px;box-shadow:0 4px 14px #14334b08}
+.ring{display:grid;place-items:center;flex:none;width:74px;height:74px;background:conic-gradient(var(--c) var(--p),#e8eef1 0);border-radius:50%}
+.ring b{background:white;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:17px}
+h2{font-size:16px;margin:0 0 3px}p,article small,footer{font-size:13px;color:#496477;font-weight:400}
+article small{margin-top:5px}a{color:#11685e}details{margin-top:16px}footer{margin-top:20px}
+</style>
+<header><div><small>SPJI CITY ASSISTANT</small><h1>Goussainville</h1>Calendrier des collectes · 2026 et 2027</div></header>
+<main>
+<label for="address">Mon adresse</label>
+<input id="address" type="search" autocomplete="off" placeholder="Numéro et nom de voie">
+<div id="matches"></div>
+<p id="info"></p>
+<label for="day">Prochaines collectes à partir du</label>
+<input id="day" type="date" min="2026-01-01" max="2027-12-31">
+<section id="cards" aria-live="polite"></section>
+<footer>Estimations par secteur à vérifier sur la carte du Sigidurs. Les reports exceptionnels peuvent modifier les jours habituels.
+<details><summary>Sources et confidentialité</summary>
+<p>Adresses de la Base Adresse Nationale (Licence Ouverte 2.0). Recherche hors ligne. L’adresse choisie reste sur cet appareil. Effacez le champ pour l’oublier.</p>
+<a id="src26">Sigidurs 2026</a> · <a id="src27">Sigidurs 2027</a></details></footer>
+</main>
+<script src="data.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()
+const index=city.addresses.map(row=>normalize(row[0]))
+const field=$('address'),day=$('day')
+$('src26').href=city.sources[0];$('src27').href=city.sources[1]
+const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date())
+let selected,auto=true
+day.value=today()
+day.onchange=()=>{auto=false;render()}
+setInterval(()=>{if(auto&&day.value!==today()){day.value=today();render()}},30000)
+function choose(row){
+ selected=row;field.value=row[0];$('matches').textContent=''
+ try{localStorage.setItem('home',row[0])}catch(e){}
+ render()
+}
+field.oninput=()=>{
+ selected=null
+ try{localStorage.removeItem('home')}catch(e){}
+ const words=normalize(field.value).split(' ').filter(Boolean)
+ const list=$('matches');list.textContent=''
+ if(words.length)for(let i=0;i<index.length&&list.children.length<6;i++){
+   const tokens=index[i].split(' ')
+   if(!words.every(w=>tokens.some(t=>/^\d+$/.test(w)?t===w:t.startsWith(w))))continue
+   const btn=document.createElement('button')
+   btn.textContent=city.addresses[i][0]
+   btn.onclick=()=>choose(city.addresses[i]);list.appendChild(btn)
+ }
+ render()
+}
+function card(label,color,dates,note,missing='Secteur à vérifier'){
+ const next=dates&&dates.find(d=>d>=day.value)
+ const n=next?(Date.parse(next)-Date.parse(day.value))/86400000:null
+ const when=next?new Date(next+'T12:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Paris'}):dates?'Fin du calendrier disponible':missing
+ const el=document.createElement('article')
+ el.innerHTML='<div class="ring"><b></b></div><div><h2></h2><span></span><small></small></div>'
+ el.style.setProperty('--c',color);el.style.setProperty('--p',n===null?'12%':Math.max(10,100-n*3)+'%')
+ el.querySelector('b').textContent=n===null?'—':n?'J−'+n:'Jour J'
+ el.querySelector('h2').textContent=label;el.querySelector('span').textContent=when
+ el.querySelector('small').textContent=note
+ $('cards').appendChild(el)
+}
+function render(){
+ $('cards').textContent=''
+ $('info').textContent=selected?'Secteurs estimés · adresse enregistrée sur cet appareil':field.value?$('matches').children.length?'Sélectionnez votre adresse.':'Aucun résultat. Vérifiez le numéro et la voie.':'Choisissez une adresse pour afficher les collectes par secteur.'
+ if(!day.value||!day.validity.valid){$('info').textContent='Choisissez une date en 2026 ou 2027.';return}
+ if(selected){
+  const [,om,tri]=selected
+  card('Ordures ménagères','#45545c',city.weekly[om],om<0?'Consultez la carte des ordures.':'Sortir le jour même avant '+(om>=4?'9 h':'12 h'))
+  card('Emballages et papiers','#f4c21c',city.weekly[tri],tri<0?'Consultez la carte du tri.':'Bac jaune · la veille au soir')
+ }
+ card('Déchets végétaux','#008569',city.green,'Bac vert · la veille au soir')
+ if(selected){
+  const dates=city.bulky[selected[3]]
+  if(day.value>='2027-01-01'||(dates&&dates[11]<day.value))
+   card('Encombrants','#447fa9',null,'Pavillons et petits collectifs · 0 800 00 16 53. Grands collectifs · vérifier auprès du Sigidurs.','Dès 2027 · sur rendez-vous')
+  else card('Encombrants','#447fa9',dates,'Sortir la veille au soir')
+ }
+}
+let saved
+try{saved=city.addresses.find(r=>r[0]===localStorage.getItem('home'))}catch(e){}
+if(saved)choose(saved);else render()
+</script></html>
