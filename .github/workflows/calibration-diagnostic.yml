@@ -109,6 +109,16 @@ jobs:
                       mask=(hsv[:,:,1]>65)&(hsv[:,:,2]>100)
                       hist=np.bincount(hsv[:,:,0][mask]//5,minlength=36)
                       print('Raster hue inventory',i+1,region,[(int(k)*10,int(hist[k])) for k in np.argsort(hist)[-8:][::-1]])
+                  # Preserve legend text and positions for explicit color/day association.
+                  if len(subset)>=8:
+                      legend=[]
+                      for block in page.get_text('dict')['blocks']:
+                          for line in block.get('lines',[]):
+                              value=' '.join(s['text'] for s in line['spans'])
+                              if not clip.contains(fitz.Rect(line['bbox'])): continue
+                              if any(day in value.casefold() for day in ('lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche','bac','collecte')):
+                                  legend.append({'text':value,'box':list(line['bbox'])})
+                      print('Legend evidence',i+1,region,json.dumps(legend,ensure_ascii=False))
                   candidate=propose(subset,streets)
                   report.append(dict(page=i+1,region=region,matched_labels=len(subset),candidate=candidate))
                   print('Page',i+1,region,'matched labels',len(subset),'candidate',bool(candidate))
