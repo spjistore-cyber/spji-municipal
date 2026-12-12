@@ -1,0 +1,35 @@
+name: BAN diagnostic
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - municipal-server/ban_addresses.py
+      - .github/workflows/ban-diagnostic.yml
+permissions:
+  contents: read
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests
+      - run: python municipal-server/ban_addresses.py 95280 diagnostic
+      - run: |
+          python - <<'PY'
+          import json
+          rows=json.load(open('diagnostic/ban/95280.json'))['rows']
+          assert len(rows)>100
+          for street,number in [('avenue gambetta','34'),('rue louis blanc','3 bis')]:
+              matches=[r for r in rows if r['rue'].casefold()==street and r['numero'].casefold()==number]
+              print(street,number,len(matches))
+              assert len(matches)==1
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ban-goussainville
+          path: diagnostic/ban/95280.json
+          retention-days: 3
