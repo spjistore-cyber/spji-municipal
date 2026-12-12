@@ -1,0 +1,53 @@
+name: Real calendar calibration diagnostic
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/calibration-diagnostic.yml
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests pymupdf numpy opencv-python-headless
+      - run: python municipal-server/ban_addresses.py 95280 diagnostic
+      - working-directory: municipal-server
+        run: python -m unittest test_auto_calibration
+      - working-directory: municipal-server
+        run: |
+          python - <<'PY'
+          import json, requests, fitz, numpy as np
+          from collections import defaultdict
+          from auto_calibration import propose, norm
+          rows=json.load(open('../diagnostic/ban/95280.json'))['rows']
+          groups=defaultdict(list)
+          for row in rows: groups[row['rue']].append(row['lonlat'])
+          streets=[dict(rue=k,lonlat=np.median(v,axis=0).tolist()) for k,v in groups.items()]
+          names={norm(s['rue']) for s in streets}
+          url='https://www.sigidurs.fr/wp-content/uploads/2025/12/CALENDRIER-2026-8p-GOUSSAINVILLE.pdf'
+          response=requests.get(url,timeout=(10,45)); response.raise_for_status()
+          doc=fitz.open(stream=response.content,filetype='pdf')
+          report=[]
+          for i,page in enumerate(doc):
+              labels=[]
+              for block in page.get_text('dict')['blocks']:
+                  for line in block.get('lines',[]):
+                      value=' '.join(s['text'] for s in line['spans'])
+                      if norm(value) in names: labels.append(dict(text=value,box=list(line['bbox'])))
+              candidate=propose(labels,streets)
+              report.append(dict(page=i+1,matched_labels=len(labels),candidate=candidate))
+              print('Page',i+1,'matched labels',len(labels),'candidate',bool(candidate))
+          json.dump(dict(source=url,street_count=len(streets),pages=report),open('../diagnostic/calibration.json','w'),indent=2)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: calibration-diagnostic
+          path: diagnostic/calibration.json
+          if-no-files-found: error
+          retention-days: 3
