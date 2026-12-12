@@ -133,13 +133,22 @@ jobs:
                           mask=(np.linalg.norm(delta,axis=2)<35).astype(np.uint8)
                           if mask.any():
                               fields.append((legend,cv2.distanceTransform(1-mask,cv2.DIST_L2,5)))
+                      from collections import Counter
+                      coverage=Counter()
                       for row in rows:
-                          if (norm(row['rue']),row['numero'].lower()) not in [('avenue gambetta','34'),('rue louis blanc','3 bis')]: continue
                           xy=((np.array(row['lonlat'])-center)/scale)@m[:,:2].T+m[:,2]
                           x,y=np.rint((xy-np.array([clip.x0,clip.y0]))*2).astype(int)
                           if 0<=x<pix.width and 0<=y<pix.height:
                               ranked=sorted([(float(field[y,x])/2,legend['label']) for legend,field in fields])
-                              print('Reference address candidate',region,row['rue'],row['numero'],ranked)
+                              if len(ranked)>=2 and ranked[0][0]<=5 and ranked[1][0]-ranked[0][0]>=10:
+                                  coverage[ranked[0][1]]+=1
+                              else:
+                                  coverage['ambiguous']+=1
+                              if (norm(row['rue']),row['numero'].lower()) in [('avenue gambetta','34'),('rue louis blanc','3 bis')]:
+                                  print('Reference address candidate',region,row['rue'],row['numero'],ranked)
+                          else:
+                              coverage['outside_map']+=1
+                      print('Commune candidate coverage',region,json.dumps(dict(coverage)), 'total',sum(coverage.values()))
                   candidate=propose(subset,streets)
                   report.append(dict(page=i+1,region=region,matched_labels=len(subset),candidate=candidate))
                   print('Page',i+1,region,'matched labels',len(subset),'candidate',bool(candidate))
