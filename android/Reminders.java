@@ -26,7 +26,7 @@ public class Reminders extends BroadcastReceiver {
         if(!c.getSharedPreferences("prefs",0).getBoolean("enabled",false))return;
         ZonedDateTime now=ZonedDateTime.now(ZONE);
         LocalDate d=next(c,now.toLocalDate().plusDays(now.getHour()<19?1:2));
-        if(d!=null)mgr.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,d.minusDays(1).atTime(19,0).atZone(ZONE).toInstant().toEpochMilli(),alarm);
+        if(d!=null)mgr.setWindow(AlarmManager.RTC_WAKEUP,d.minusDays(1).atTime(19,0).atZone(ZONE).toInstant().toEpochMilli(),600000L,alarm);
     }
     public void onReceive(Context c,Intent intent){
         SharedPreferences p=c.getSharedPreferences("prefs",0);
