@@ -1,9 +1,12 @@
-# SPJI City Assistant 4.13-test4 · pilote Goussainville
+# SPJI City Assistant 4.14-rc2 · pilote Goussainville
 
-[Télécharger l’APK de test](https://raw.githubusercontent.com/spjistore-cyber/spji-municipal/spji/android-collecte/android/SPJI.apk) · [Bilan des essais](ESSAIS.md) · [Préparation Google Play](PUBLICATION.md)
+[Télécharger l’APK de test](https://raw.githubusercontent.com/spjistore-cyber/spji-municipal/spji/android-collecte/android/SPJI.apk) · [AAB non signé](https://raw.githubusercontent.com/spjistore-cyber/spji-municipal/spji/android-collecte/android/SPJI-unsigned.aab) · [Bilan des essais](ESSAIS.md) · [Préparation Google Play](PUBLICATION.md)
 
-Android 8 minimum, cible API 35, paquet com.spji.cityassistant, versionCode 41304.
+Android 8 minimum, cible API 36, paquet com.spji.cityassistant, versionCode 41402.
 Client Java avec interface locale WebView et moteur Python. Les archives Expo Preview 50 et 65, les ressources graphiques originales et la clé de publication ne figuraient ni dans les fichiers fournis ni sur la branche principale inspectée. Cette version autonome réutilise le serveur 4.12. Aucun achat.
+
+## Nouveautés de la 4.14
+Dans Adresse, enregistrer une adresse choisie parmi les favoris, puis rechercher un autre logement. Jusqu’à 20 favoris locaux peuvent être conservés. Une sélection active pilote le calendrier et le widget. Retirer un favori ne supprime pas la sélection active. Dans Agenda, choisir le mois et exporter les événements vers un fichier iCalendar. Les dates par secteur restent des estimations. Un export est un instantané sans abonnement et sans adresse. Les couleurs personnalisées et le compteur du widget suivent le prochain événement daté. Les rappels système restent limités aux végétaux.
 
 ## Installation Windows
 Depuis le dossier de téléchargement, en PowerShell avec le téléphone autorisé pour le débogage USB
@@ -21,15 +24,18 @@ En cas de signature incompatible, conserver l’application et ses données. Uti
 Saisir le numéro et le nom de voie puis toucher la proposition exacte. La page Adresse permet de changer de point. Le plan représente les points BAN autour du numéro, nord en haut. Choisir le 31 décembre 2026 pour observer le passage en janvier. Le 7 janvier 2027, le compteur végétaux indique Jour J. Les réglages permettent de modifier les couleurs, de supprimer les données locales et d’activer les rappels des végétaux. Le stationnement décrit une quinzaine théorique, sans certifier la rue. Les panneaux et arrêtés priment.
 
 ## Construire
-Sous Linux, Java 21, Eclipse ECJ 3.38, Android Build Tools 35, android.jar API 35, Python 3.12, openssl et zip. Installer les dépendances de municipal-server/requirements.txt. Définir BT (répertoire des outils), ECJ et JAR (chemins absolus vers les jars), KEY (fichier de développement PKCS12 absolu hors dépôt). Pour une première compilation sans clé de développement, le script génère la paire KEY et KEY.pass. Réutiliser ces deux fichiers protégés à chaque compilation. Incrémenter le manifeste. Ne pas fournir une clé de production à ce script.
+Sous Linux, Java 21, Eclipse ECJ 3.38, Android Build Tools 35, android.jar API 36, Python 3.12, bundletool-all 1.18.2, unzip et zip. Installer les dépendances de municipal-server/requirements.txt. Définir BT (répertoire des outils), ECJ et JAR (chemins absolus vers les jars), KEY (fichier de développement PKCS12 absolu hors dépôt). Définir BUNDLETOOL avec le chemin absolu du jar et fournir le fichier KEY.pass à côté de la clé. Le script refuse de générer une autre clé si ces fichiers manquent. La clé de développement utilisée pour les APK livrés reste hors dépôt. Une autre clé ne permettrait pas de mettre à jour ces APK. Incrémenter le manifeste. Ne pas fournir une clé de production à ce script.
 
 ```sh
 (cd municipal-server && python -m unittest discover -v && python monitor.py)
 cd android
 ./build.sh
+python verify_build.py
 # Playwright Python avec Chromium sous /usr/bin/chromium
 python test_ui.py
 ```
+
+Le script produit un APK de développement et un AAB non signé. verify_build.py contrôle le certificat de test attendu, le code DEX, les données embarquées, le HTML, les archives, le paquet, les versions et la cible API. Pour une future livraison Play, confirmer la clé d’envoi et le dernier versionCode du compte. Signer une copie de l’AAB dans l’environnement de publication protégé, vérifier la signature avec jarsigner et tester sur piste interne. Ne jamais téléverser ce bundle non signé comme version finale.
 
 ## Maintenance du moteur
 Le workflow municipal.yml existant charge la BAN, exécute les tests et exporte les fichiers statiques. Son calendrier planifié s’exécute sur la branche par défaut. La branche de test n’est pas fusionnée. Vérifier les droits GitHub Pages et le déploiement avant de compter sur les actualisations planifiées. Les calculs CPU et OCR restent côté serveur ou CI.

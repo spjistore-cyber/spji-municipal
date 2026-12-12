@@ -1,3 +1,18 @@
+# Recette 4.14-rc2 · Goussainville
+
+**Décision : poursuivre les essais privés.** Le nom rc2 identifie une compilation candidate pour les tests. La publication commerciale reste bloquée.
+
+- [28 tests Python](preuves/tests14.txt) et [comparaison des cartes](preuves/cartes14.txt).
+- [Vérification du bundle et de la signature](preuves/verification14.txt) et [journal Android](preuves/android14.txt).
+- Mise à jour Android 9 x86 de la 4.13-test4 via 41401 puis 41402, adresse et alarme conservées, lancement de la 41402 en 5,985 secondes sur émulateur logiciel. Certificat de développement identique. Le rapprochement des archives vérifie le DEX, le HTML et les données embarquées. Bundletool 1.18.2 a validé le bundle non signé et généré un APK universel distinct, signé et vérifié avec la clé de test. L’installation testée utilise l’APK autonome.
+- Saisie de « 3bis louis » avec la première suggestion accessible en petit écran. Après sélection, mercredi pour les ordures, mardi pour le tri, compteur jaune J−3 au 12 décembre 2026. Vérification des favoris, du retour à la première adresse, des dates et du rejet des données mal formées dans Chromium sur les ressources de l’APK.
+- Export Android via le sélecteur système vers Téléchargements. Le fichier de décembre 2026 relu avec ADB mesure 3 041 octets. Douze identifiants uniques pour cinq jours de tri, cinq jours d’ordures, une collecte de végétaux et une d’encombrants. Aucun libellé de voie dans le fichier. L’import par les applications calendrier tierces reste à vérifier.
+- Les contrôles serveur refusent les flux de plus de six heures avant publication, les coordonnées aberrantes, les doublons, les séries tronquées et les chutes de couverture. Le serveur n’accepte plus une copie BAN de secours de plus de sept jours. Cette politique de publication n’empêche pas de conserver un calendrier valide hors ligne sur Android.
+- Sur les images officielles 2027 rendues en 1 131 × 1 600, les secteurs des 3 035 points comparables en page 8 et des 4 462 points en page 6 concordent avec les affectations 2026. Les autres points ne sont pas validés par cet essai. Les projections sont communes aux deux éditions, donc ce test ne mesure pas l’exactitude indépendante. Le script compare_editions.py attend le JSON et un dossier avec les rendus p8.png et p6.png. Les reproductions des cartes ne sont pas redistribuées.
+- Restent ouverts : validation terrain des secteurs, application des arrêtés par portion de rue, intégration complète des calendriers futurs, batterie et redémarrage, tests sur appareil récent ARM64, droits sur les ressources d’origine, licences, conformité, clé d’envoi, intégration Billing et piste Play. Aucun achat simulé ou réel.
+
+## Historique de la version 4.13-test4
+
 # Recette · Goussainville · décembre 2026
 
 **Décision : pilote uniquement.** Aucune couverture nationale annoncée.
