@@ -99,6 +99,16 @@ jobs:
                           rgb=tuple(round(c*255) for c in color)
                           palette[rgb]+=1
                   print('Vector palette',i+1,region,palette.most_common(12))
+                  if len(subset)>=8:
+                      clip=page.rect
+                      if region=='left': clip=fitz.Rect(0,0,page.rect.width/2,page.rect.height)
+                      if region=='right': clip=fitz.Rect(page.rect.width/2,0,page.rect.width,page.rect.height)
+                      pix=page.get_pixmap(matrix=fitz.Matrix(2,2),clip=clip,alpha=False)
+                      rgb=np.frombuffer(pix.samples,dtype=np.uint8).reshape(pix.height,pix.width,3)
+                      hsv=cv2.cvtColor(rgb,cv2.COLOR_RGB2HSV)
+                      mask=(hsv[:,:,1]>65)&(hsv[:,:,2]>100)
+                      hist=np.bincount(hsv[:,:,0][mask]//5,minlength=36)
+                      print('Raster hue inventory',i+1,region,[(int(k)*10,int(hist[k])) for k in np.argsort(hist)[-8:][::-1]])
                   candidate=propose(subset,streets)
                   report.append(dict(page=i+1,region=region,matched_labels=len(subset),candidate=candidate))
                   print('Page',i+1,region,'matched labels',len(subset),'candidate',bool(candidate))
