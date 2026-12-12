@@ -45,6 +45,21 @@ jobs:
                   mid=page.rect.width/2
                   regions=[('left',[l for l in labels if l['box'][2]<=mid]),('right',[l for l in labels if l['box'][0]>=mid])]
               for region,subset in regions:
+                  # Measure residuals independently of the publication gate.
+                  lookup={norm(s['rue']):s['lonlat'] for s in streets}
+                  counts=defaultdict(int)
+                  for l in subset: counts[norm(l['text'])]+=1
+                  pairs=[(lookup[norm(l['text'])],[(l['box'][0]+l['box'][2])/2,(l['box'][1]+l['box'][3])/2]) for l in subset if counts[norm(l['text'])]==1]
+                  if len(pairs)>=4:
+                      import cv2
+                      a=np.array([p[0] for p in pairs]); b=np.array([p[1] for p in pairs])
+                      scale=a.std(0)
+                      if np.all(scale>0):
+                          a=(a-a.mean(0))/scale
+                          m,mask=cv2.estimateAffine2D(a,b,method=cv2.RANSAC,ransacReprojThreshold=5)
+                          if m is not None:
+                              err=np.linalg.norm(a@m[:,:2].T+m[:,2]-b,axis=1)
+                              print('Residuals',i+1,region,'inliers',int(mask.sum()),'of',len(pairs),'median points',round(float(np.median(err)),2),'max points',round(float(err.max()),2))
                   candidate=propose(subset,streets)
                   report.append(dict(page=i+1,region=region,matched_labels=len(subset),candidate=candidate))
                   print('Page',i+1,region,'matched labels',len(subset),'candidate',bool(candidate))
