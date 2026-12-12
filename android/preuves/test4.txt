@@ -1,0 +1,25 @@
+BAN 7832 couverture par flux [5708, 6947, 6806]
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+OK APK: recherche BAN, 4 flux, changement année, rendez-vous, Jour J, largeur 360, persistance, saisie inconnue
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.spji.cityassistant/.Main }
+Status: ok
+Activity: com.spji.cityassistant/.Main
+ThisTime: 6968
+TotalTime: 6968
+WaitTime: 7422
+Complete
+  [8] provider ProviderId{user:0, app:10068, cmp:ComponentInfo{com.spji.cityassistant/com.spji.cityassistant.Widget}}
+    NotificationRecord(0x0994bea5: pkg=com.spji.cityassistant user=UserHandle{0} id=5 tag=null importance=3 key=0|com.spji.cityassistant|5|null|10068appImportanceLocked=false: Notification(channel=green pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x10 color=0x00000000 vis=PRIVATE))
+    RTC_WAKEUP #0: Alarm{4a1b2a3 type 0 when 1799258400000 com.spji.cityassistant}
+      tag=*walarm*:com.spji.GREEN
+      type=0 expectedWhenElapsed=+24d19h35m6s183ms expectedMaxWhenElapsed=+24d19h45m6s183ms whenElapsed=+24d19h35m6s183ms maxWhenElapsed=+24d19h45m6s183ms when=2027-01-06 19:00:00.000
+      window=+10m0s0ms repeatInterval=0 count=0 flags=0x0

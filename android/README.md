@@ -1,8 +1,8 @@
-# SPJI City Assistant 4.13-test3 · pilote Goussainville
+# SPJI City Assistant 4.13-test4 · pilote Goussainville
 
 [Télécharger l’APK de test](https://raw.githubusercontent.com/spjistore-cyber/spji-municipal/spji/android-collecte/android/SPJI.apk) · [Bilan des essais](ESSAIS.md) · [Préparation Google Play](PUBLICATION.md)
 
-Android 8 minimum, cible API 35, paquet com.spji.cityassistant, versionCode 41303.
+Android 8 minimum, cible API 35, paquet com.spji.cityassistant, versionCode 41304.
 Client Java avec interface locale WebView et moteur Python. Les archives Expo Preview 50 et 65, les ressources graphiques originales et la clé de publication ne figuraient ni dans les fichiers fournis ni sur la branche principale inspectée. Cette version autonome réutilise le serveur 4.12. Aucun achat.
 
 ## Installation Windows
