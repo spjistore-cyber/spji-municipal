@@ -21,13 +21,14 @@ BULKY = ['9 5 5 2 7 4 2 6 3 1 5 3', '8 12 12 9 14 11 9 13 10 8 12 10',
          '15 19 19 16 21 18 16 20 17 15 19 17']
 
 
-def schedules():
-    days = [date(2026, 1, 1) + timedelta(days=i) for i in range(730)]
+def schedules(extra=None):
+    years={**GREEN,**(extra or {})}
+    days = [date(2026, 1, 1) + timedelta(days=i) for i in range((date(max(years)+1,1,1)-date(2026,1,1)).days)]
     def monthly(year, groups):
         return [date(year, m, int(d)).isoformat()
                 for m, group in enumerate(groups, 1) for d in group.split()]
     return {
-        'green': sum((monthly(y, text.split(';')) for y, text in GREEN.items()), []),
+        'green': sum((monthly(y, text.split(';')) for y, text in sorted(years.items())), []),
         'bulky': [monthly(2026, group.split()) for group in BULKY],
         'weekly': [[d.isoformat() for d in days if d.weekday() in rule]
                    for rule in [(0,), (2,), (4,), (0, 3), (0, 3), (0, 2, 4), (1,)]]

@@ -4,16 +4,19 @@ from math import isfinite
 from goussainville import PDF, BOOK, schedules
 
 
-def check_feed(data, now=None):
+def check_feed(data, now=None, editions=None):
+    editions=editions or {}
+    years=sorted(editions)
+    if years!=list(range(2028,2028+len(years))): raise ValueError("Année absente")
     now = now or datetime.now(timezone.utc)
-    if data.get('code') != '95280' or data.get('schema') != 2 or data.get('sources') != [PDF, BOOK]:
+    if data.get('code') != '95280' or data.get('schema') != 2 or data.get('sources') != [PDF, BOOK]+[editions[y][0] for y in years]:
         raise ValueError('Commune, version ou origine inattendue')
     stamp = datetime.fromisoformat(data['generated'])
     if stamp.tzinfo is None or not -300 <= (now-stamp).total_seconds() <= 21600:
         raise ValueError('Flux ancien ou date invalide')
-    if data.get('validUntil') != '2027-12-31' or now.date().isoformat() > data['validUntil']:
+    if data.get('validUntil') != f"{2027+len(years)}-12-31" or now.date().isoformat() > data['validUntil']:
         raise ValueError('Calendrier expiré')
-    rules = schedules()
+    rules = schedules({y:editions[y][1] for y in years})
     if any(data.get(k) != v for k,v in rules.items()):
         raise ValueError('Calendrier incomplet ou modifié')
     return check_rows(data['addresses'])
