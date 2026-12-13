@@ -1,3 +1,15 @@
+# Recette 4.19.1
+
+[Journal des tests](preuves/tests19.txt) · [Inventaire des publications](preuves/catalogue19.json)
+
+Les binaires présents sur la branche publique restent ceux de la version 4.18.0. Les sources Android 4.19.1 utilisent JobScheduler, avec une période demandée de six heures, une contrainte réseau et la persistance après redémarrage. Android peut retarder le travail. Un arrêt forcé par les paramètres système exige une réouverture. Le processus de test était absent avant le déclenchement forcé de la tâche 419. Le premier essai a montré une incompatibilité de lecture des dates ISO sur Android 9. Après correction, le SHA-256 du cache correspond à celui du serveur de test.
+
+La variante isolée com.spji.jobtest utilise le même SyncJob avec un serveur local via adb reverse et une date de génération avancée pour tester le remplacement. La récupération au lancement a été désactivée sur cette variante. Le contrôle ne mesure ni le délai réel de six heures ni la connexion publique de bout en bout. L’APK normal utilise uniquement HTTPS.
+
+La veille du catalogue WordPress archive les PDF correspondant à Goussainville. Le calendrier 2026 contient un report des encombrants pour le premier secteur. Le lecteur ne prend en charge que les formulations et tableaux explicites reconnus. Une nouvelle carte ne remplace jamais automatiquement des secteurs sans validation. L’édition 2027 provient de la publication numérique Calaméo.
+
+L’adaptateur Preview 64 est séparé du client Android Java. Il conserve les écrans de l’archive privée dans une copie locale Expo. Le test d’export Metro produit le code Hermes, sans assembler un APK React Native.
+
 # Recette 4.18.0
 
 [Widget Android 9](preuves/widget18.png) · [Adresse](preuves/adresse18.png) · [Accueil](preuves/accueil18.png) · [Réglages](preuves/reglages18.png) · [Parking](preuves/parking18.png) · [Tests](preuves/tests18.txt)

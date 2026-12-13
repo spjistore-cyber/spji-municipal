@@ -177,7 +177,7 @@ body.finding #lookup{padding:4px}body.finding #lookup h2,body.finding #map,body.
 <p id="parkAddr"></p><div id="rule" role="status"></div><p>Aucune autorisation déduite. Les panneaux et arrêtés priment. La mairie ne précise pas ici l’heure de bascule.</p>
 <button onclick="link(0)">Règlement municipal ↗</button><button onclick="link(1)">Arrêtés de voirie ↗</button></section>
 <section id="settings" hidden><h2>Réglages</h2><div><h2>Apparence</h2><button onclick="$('theme').click()">Mode clair / sombre</button><label><input type="checkbox" id="large">Texte agrandi</label></div>
-<div><h2>Notifications et météo</h2>
+<div><h2>Actualisation et couverture</h2><p id="lastCheck"></p><button onclick="if(native)native.sync()">Actualiser avec SPJI Smart Data</button></div><div><h2>Notifications et météo</h2>
 <label><input type="checkbox" id="notify"> Rappel végétaux la veille vers 19 h</label>
 <button onclick="if(native)native.testNotification()">Tester les notifications</button><p>Selon autorisation Android et économie de batterie. Aucun rappel sur un secteur estimé.</p>
 
@@ -185,8 +185,8 @@ body.finding #lookup{padding:4px}body.finding #lookup h2,body.finding #map,body.
 <p>Prévision locale CC BY 4.0 · coordonnées de la commune uniquement. Une connexion transmet votre adresse IP au fournisseur.</p>
 </div><div><h2>Couleurs de mes bacs</h2><small>Choisissez chaque couvercle</small><div id="palette"></div>
 <p>Gris et jaune selon le Sigidurs. Bleu pour les végétaux selon le propriétaire SPJI. Le Sigidurs indique le vert dans ses consignes générales.</p>
-</div><div><h2>Aide et confidentialité</h2><small>SPJI City Assistant · 4.18.0</small><p>Les favoris restent sur cet appareil. L’export contient les dates et types de collecte, sans adresse. Les événements de secteur sont indicatifs.</p><button id="reset">Effacer mes données locales</button></div></section>
-<footer><div id="sync"></div>Estimations par secteur à vérifier sur la carte du Sigidurs. Les reports exceptionnels peuvent modifier les jours habituels.
+</div><div><h2>Aide et confidentialité</h2><small>SPJI City Assistant · 4.19.1</small><p>Les favoris restent sur cet appareil. L’export contient les dates et types de collecte, sans adresse. Les événements de secteur sont indicatifs.</p><button id="reset">Effacer mes données locales</button></div></section>
+<footer><div id="sync"></div>Estimations par secteur à vérifier sur la carte du Sigidurs. Seuls les reports reconnus dans les calendriers validés sont intégrés.
 <details><summary>Sources et confidentialité</summary>
 <p>Adresses de la Base Adresse Nationale (Licence Ouverte 2.0). La recherche locale fonctionne hors ligne. La carte transmet à OpenStreetMap les tuiles de la zone affichée et votre IP. L’adresse choisie reste sur cet appareil. Les réglages permettent de supprimer les données. Le contrôle automatique des calendriers contacte GitHub avec le code de la commune. Le service peut recevoir votre IP. Les sources externes s’ouvrent dans le navigateur.</p>
 <button onclick="link(2)">Sigidurs 2026 ↗</button><button onclick="link(3)">Sigidurs 2027 ↗</button></details></footer>
@@ -452,7 +452,7 @@ function flows(row){
 }
 function updateWidget(){
  if(!native)return
- native.widget(JSON.stringify(flows(selected).map(a=>a||[])),JSON.stringify(colors),signMode())
+ native.widget(JSON.stringify(flows(selected).map(a=>a||[])),JSON.stringify(colors),signMode(),selected?selected[0]:'',Date.parse(city.generated),city.validUntil)
 }
 let focusDay=today()
 function streetWarning(row){
@@ -521,6 +521,10 @@ for(let n=0;n<12;n++)$('mon').add(new Option(new Date(2026,n,1).toLocaleDateStri
 $('mon').onchange=$('yr').onchange=()=>goMonth($('yr').value+'-'+$('mon').value)
 $('now').onclick=()=>goMonth(today().slice(0,7))
 for(const [id,delta] of [['prev',-1],['next',1]])$(id).onclick=()=>{const d=new Date($('month').value+'-01');d.setUTCMonth(d.getUTCMonth()+delta);goMonth(d.toISOString().slice(0,7))}
+function reportLabel(d,k){
+ const move=k===3&&selected&&(city.reports||[]).find(m=>m.stream==='bulky'&&m.sector===selected[3]&&m.replacement===d&&/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/.test(m.original))
+ return move?' · report du '+move.original.split('-').reverse().join('/'):''
+}
 function agenda(){
  const m=$('month').value,grid=$('monthgrid')
  grid.textContent='';$('events').textContent=''
@@ -543,7 +547,7 @@ function agenda(){
    cell.insertAdjacentHTML('beforeend',k===3?'📦':bin(colors[k]))
    if(d!==focusDay)return
    const line=document.createElement('article')
-   line.innerHTML=(k===3?'':bin(colors[k]))+'<div><strong>'+i+' · '+names[k]+'</strong><small>'+(k===0?'Le jour avant '+(selected[1]>=4?'9 h':'12 h'):'La veille au soir')+(k===3&&d==='2026-01-09'?' · report du 1er janvier':'')+'</small></div>'
+   line.innerHTML=(k===3?'':bin(colors[k]))+'<div><strong>'+i+' · '+names[k]+'</strong><small>'+(k===0?'Le jour avant '+(selected[1]>=4?'9 h':'12 h'):'La veille au soir')+reportLabel(d,k)+'</small></div>'
    $('events').appendChild(line)
   })
   if((i===15||new Date(Date.parse(d)+86400000).getUTCDate()===1)&&(!signMode()||signMode()==='alternate')){
@@ -637,6 +641,9 @@ function page(n){
  window.scrollTo(0,0)
 }
 function status(){
+ const last=native&&native.lastCheck?native.lastCheck():0
+ $('lastCheck').textContent=last?'Dernier contrôle en arrière-plan · '+new Date(last).toLocaleString('fr-FR'):'Aucun contrôle en arrière-plan confirmé. Android prévoit un contrôle toutes les 6 h si le réseau est disponible.'
+
  $('sync').textContent='Données '+city.schema+' · '+(city===bundled?'intégrées':'synchronisées')+' le '+city.generated.slice(0,10)+' · '+(today()>city.validUntil?'calendrier expiré':'validité jusqu’au 31/12/'+city.validUntil.slice(0,4))
 }
 function refreshCity(raw){
@@ -667,7 +674,7 @@ for(const id of ['large','notify','wx']){
  }
 }
 document.body.classList.toggle('large',$('large').checked)
-$('reset').onclick=()=>{if(!confirm('Supprimer vos adresses, vos rappels et vos préférences ?'))return;localStorage.clear();if(native)native.widget('[[],[],[],[]]',JSON.stringify(bundled.colors),'');if(native)native.schedule('[]','#236dd2',false);location.reload()}
+$('reset').onclick=()=>{if(!confirm('Supprimer vos adresses, vos rappels et vos préférences ?'))return;localStorage.clear();if(native)native.widget('[[],[],[],[]]',JSON.stringify(bundled.colors),'','',Date.parse(city.generated),city.validUntil);if(native)native.schedule('[]','#236dd2',false);location.reload()}
 $('month').value=today().slice(0,7);$('month').onchange=agenda
 function clock(){$('date').textContent=new Date().toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'})}
 clock();setInterval(clock,30000)

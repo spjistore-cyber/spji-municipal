@@ -1,9 +1,11 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.spji.cityassistant" android:versionCode="41800" android:versionName="4.18.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.spji.cityassistant" android:versionCode="41901" android:versionName="4.19.1">
 <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
 <uses-permission android:name="android.permission.INTERNET"/>
 <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
 <application android:icon="@mipmap/city" android:hardwareAccelerated="false" android:usesCleartextTraffic="false" android:allowBackup="false" android:label="SPJI City Assistant" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+<service android:name=".SyncJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true"/>
 <activity android:windowSoftInputMode="adjustResize" android:name=".Main" android:exported="true">
 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
 </activity>

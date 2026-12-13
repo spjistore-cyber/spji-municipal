@@ -149,3 +149,11 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     assert 'CINOR' in p.inner_text('#fr')
     assert not errors,errors
     print('OK zoom, autocomplétion simulée, sélection 974 et coordonnées')
+    p.evaluate("choose(city.addresses.find(a=>a[3]===0));page(2);goMonth('2026-01')")
+    p.click('[aria-label="2026-01-09"]')
+    assert 'report du 01/01/2026' in p.inner_text('#events')
+    p.evaluate("choose(city.addresses.find(a=>a[3]===1));page(2);goMonth('2026-01')")
+    p.click('[aria-label="2026-01-09"]')
+    assert 'report du' not in p.inner_text('#events')
+    assert not errors,errors
+    print('OK report PDF affiché uniquement pour le secteur concerné')

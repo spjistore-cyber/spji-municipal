@@ -1,0 +1,50 @@
+[
+  {
+    "url": "https://www.sigidurs.fr/wp-content/uploads/2025/12/CALENDRIER-2026-8p-GOUSSAINVILLE.pdf",
+    "sha256": "99638276d67d7573a0d2a114d7fc4d463f2ab7c4e0f47ae9a6bd266e9f90fd40",
+    "year": 2026,
+    "reports": [
+      {
+        "stream": "bulky",
+        "sector": 0,
+        "original": "2026-01-01",
+        "replacement": "2026-01-09"
+      }
+    ],
+    "status": "read"
+  },
+  {
+    "url": "https://www.sigidurs.fr/wp-content/uploads/2025/11/CALENDRIER-2026-8p-GOUSSAINVILLE.pdf",
+    "sha256": "99638276d67d7573a0d2a114d7fc4d463f2ab7c4e0f47ae9a6bd266e9f90fd40",
+    "year": 2026,
+    "reports": [
+      {
+        "stream": "bulky",
+        "sector": 0,
+        "original": "2026-01-01",
+        "replacement": "2026-01-09"
+      }
+    ],
+    "status": "read"
+  },
+  {
+    "url": "https://www.sigidurs.fr/wp-content/uploads/2025/04/Goussainville.pdf",
+    "sha256": "3f96dbe6bc8e9e749b8640af659340548d4da3e073d5ec15262398f349726eda",
+    "status": "review"
+  },
+  {
+    "url": "https://www.sigidurs.fr/wp-content/uploads/2024/12/Goussainville.pdf",
+    "sha256": "d93a4f5f1881a2db5417e63901a7e953fdd5a039d709a2564e0e810f73883353",
+    "status": "review"
+  },
+  {
+    "url": "https://www.sigidurs.fr/wp-content/uploads/2023/11/Goussainville.pdf",
+    "sha256": "b1eb3b87849ee7a73fb7fe9eeb2c30e0f96d0761a5a27a971191d32ab4b9e91b",
+    "status": "review"
+  },
+  {
+    "url": "https://www.sigidurs.fr/wp-content/uploads/2023/04/Goussainville.pdf",
+    "sha256": "bdc1e829c3d439490f308ffe7b88714841709b7d1ae2ff03ecd33460ef0f42e9",
+    "status": "review"
+  }
+]

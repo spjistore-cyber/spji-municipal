@@ -1,0 +1,53 @@
+....................................
+----------------------------------------------------------------------
+Ran 36 tests in 0.180s
+
+OK
+OK 320px, favoris, retour à la première adresse, export ICS, contrôles du flux
+OK APK: recherche BAN, 4 flux, changement année, rendez-vous, Jour J, largeur 360, persistance, saisie inconnue
+OK extension simulée 2028, export, refus du retour en arrière
+OK météo, consentement, stationnement conditionnel, 24 communes 974 et absence de règle hors zone
+Points BAN avec avertissement OSM 32
+OK 320 px, mois, voiture, détails, couleur persistante et inhibition du compteur
+OK zoom, autocomplétion simulée, sélection 974 et coordonnées
+OK report PDF affiché uniquement pour le secteur concerné
+BAN 7832 2026-12-13T03:47:52+00:00
+Certificat de développement SHA-256 1e255593de22ab78db4b4903023b49681d405ff208ab0f334d99af6509dfbd66
+versionCode 41901
+versionName 4.19.1
+d15d23e73d8f8fd4071f1983fac2c0a43d23dccbb7325188eb8c0c59c5690da6 SPJI.apk
+da35f626c7ea16fc946aa702e8acaaedb256e730420fab26e82bfc67dbd69bae SPJI-unsigned.aab
+
+Variante de test locale
+Performing Streamed Install
+Success
+no-process
+Running job [FORCED]
+total 456
+-rw------- 1 u0_a69 u0_a69 466109 2026-12-13 04:48 verified-city.json
+229075f66ca0ab8eef224b80f957d221090f9d6a458df59436403b6d1afe9344  files/verified-city.json
+  JOB #u0a68/419: 60d1725 com.spji.cityassistant/.SyncJob
+    u0a68 tag=*job*/com.spji.cityassistant/.SyncJob
+      Service: com.spji.cityassistant/.SyncJob
+  JOB #u0a69/419: 69c35c4 com.spji.jobtest/.SyncJob
+    u0a69 tag=*job*/com.spji.jobtest/.SyncJob
+      Service: com.spji.jobtest/.SyncJob
+        -2m22s195ms START-P: #u0a69/419 com.spji.jobtest/.SyncJob
+        -1m50s267ms    STOP: #u0a69/419 com.spji.jobtest/.SyncJob app called jobFinished
+12-13 04:47:15.785  5354  5443 W SPJI-Sync: Source unavailable: UnknownHostException
+12-13 04:47:15.851  5354  5443 W SPJI-Sync: Source unavailable: UnknownHostException
+12-13 04:48:23.318  5468  5488 I SPJI-Sync: updated cache, reminders and widget
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1797.113254
+› android bundles (1):
+_expo/static/js/android/AppEntry-bfc0037dae3754493e22638039c9e7a9.hbc (3.65 MB)
+
+› Files (1):
+metadata.json (1.54 kB)
+
+Exported: ../expofinal19c

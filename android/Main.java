@@ -28,6 +28,7 @@ public class Main extends Activity {
         "https://lannuaire.service-public.gouv.fr/","https://www.openstreetmap.org/copyright"};
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        SyncJob.register(this);
         view=new WebView(this);
         view.setWebChromeClient(new WebChromeClient(){
             public boolean onJsConfirm(WebView browser,String url,String message,JsResult answer){
@@ -43,7 +44,7 @@ public class Main extends Activity {
             return i;
         });
         WebSettings settings=view.getSettings();
-        settings.setUserAgentString(settings.getUserAgentString()+" SPJI/4.18 (github.com/spjistore-cyber/spji-municipal)");
+        settings.setUserAgentString(settings.getUserAgentString()+" SPJI/4.19.1 (github.com/spjistore-cyber/spji-municipal)");
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
@@ -58,7 +59,7 @@ public class Main extends Activity {
     }
     static String read(String url,int limit)throws Exception{
         HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
-        c.setRequestProperty("User-Agent","SPJI/4.18 github.com/spjistore-cyber/spji-municipal");
+        c.setRequestProperty("User-Agent","SPJI/4.19.1 github.com/spjistore-cyber/spji-municipal");
         c.setConnectTimeout(6000); c.setReadTimeout(9000); c.setInstanceFollowRedirects(false);
         try{
             if(c.getResponseCode()!=200)throw new IOException();
@@ -106,7 +107,7 @@ public class Main extends Activity {
                 catch(ActivityNotFoundException e){pendingCalendar=null;view.evaluateJavascript("exportDone(2)",null);}
             });
         }
-        @JavascriptInterface public void widget(String raw,String palette,String mode){
+        @JavascriptInterface public void widget(String raw,String palette,String mode,String home,long revision,String until){
             try{
                 if(raw.length()>150000||palette.length()>100)return;
                 JSONArray groups=new JSONArray(raw), colors=new JSONArray(palette);
@@ -116,7 +117,9 @@ public class Main extends Activity {
                     JSONArray dates=groups.getJSONArray(i);
                     for(int j=0;j<dates.length();j++)java.time.LocalDate.parse(dates.getString(j));
                 }
-                getSharedPreferences("prefs",0).edit().putString("groups",raw).putString("palette",palette).putString("mode",mode).apply();
+                SharedPreferences state=getSharedPreferences("prefs",0);
+                if(revision<state.getLong("revision",0))return;
+                state.edit().putString("home",home).putLong("revision",revision).putString("until",until).putString("groups",raw).putString("palette",palette).putString("mode",mode).apply();
                 Widget.refresh(Main.this);
             }catch(Exception ignored){}
         }
@@ -180,18 +183,16 @@ public class Main extends Activity {
                 }catch(Exception ignored){}
             }).start();
         }
+        private void deliver(String raw){
+            if(raw!=null)runOnUiThread(()->{
+                if(!isDestroyed())view.evaluateJavascript("refreshCity("+JSONObject.quote(raw)+")",null);
+            });
+        }
+        @JavascriptInterface public long lastCheck(){return getSharedPreferences("prefs",0).getLong("checked",0);}
         @JavascriptInterface public void sync(){
             new Thread(()->{
-                for(String origin:new String[]{BASE,FALLBACK})try{
-                    String expected=read(origin+"95280.sha256",128).trim();
-                    String raw=read(origin+"95280.json"+(origin.equals(BASE)?"":".gz"),1600000);
-                    byte[] digest=MessageDigest.getInstance("SHA-256").digest(raw.getBytes("UTF-8"));
-                    if(!expected.equals(String.format("%064x",new java.math.BigInteger(1,digest))))continue;
-                    JSONObject data=new JSONObject(raw);
-                    if(data.getInt("schema")!=2||!data.getString("code").equals("95280"))continue;
-                    runOnUiThread(()->view.evaluateJavascript("refreshCity("+JSONObject.quote(raw)+")",null));
-                    break;
-                }catch(Exception ignored){}
+                deliver(SyncJob.cached(Main.this));
+                try{deliver(SyncJob.fetch(Main.this));}catch(Exception ignored){}
             }).start();
         }
         @JavascriptInterface public void testNotification(){

@@ -1,8 +1,8 @@
-# SPJI City Assistant 4.18.0 · pilote Goussainville
+# SPJI City Assistant 4.19.1 · sources · pilote Goussainville
 
-[Télécharger l’APK de test](https://raw.githubusercontent.com/spjistore-cyber/spji-municipal/spji/android-collecte/android/SPJI.apk) · [AAB non signé](https://raw.githubusercontent.com/spjistore-cyber/spji-municipal/spji/android-collecte/android/SPJI-unsigned.aab) · [Bilan des essais](ESSAIS.md) · [Préparation Google Play](PUBLICATION.md)
+[APK public antérieur 4.18.0](https://raw.githubusercontent.com/spjistore-cyber/spji-municipal/spji/android-collecte/android/SPJI.apk) · [AAB antérieur 4.18.0](https://raw.githubusercontent.com/spjistore-cyber/spji-municipal/spji/android-collecte/android/SPJI-unsigned.aab) · [Bilan des essais](ESSAIS.md) · [Préparation Google Play](PUBLICATION.md)
 
-Android 8 minimum, cible API 36, paquet com.spji.cityassistant, versionCode 41800.
+Android 8 minimum, cible API 36, paquet com.spji.cityassistant, versionCode 41901.
 Client Java avec interface locale WebView et moteur Python. La version 4.15.2 réutilise le visuel et les ressources de la Preview 64. Le client Android livré est distinct du projet Expo privé. Les achats sont désactivés.
 
 [Capture Android 9](preuves/accueil15.png) · [Contrôles 4.15.2](preuves/tests15.txt)
