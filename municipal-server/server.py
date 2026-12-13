@@ -4,6 +4,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from urllib.parse import urlparse, urljoin
 import requests, fitz
+from goussainville import PDF, BOOK, export_city
 from map_agents import map_inventory, map_records
 from calendar_agents import read_agent, validation_agent
 from municipal_coverage import directory, candidates, status, DEPTS
@@ -92,6 +93,19 @@ def refresh():
     continue
    raw=fetch(s['url'],hosts); digest=hashlib.sha256(raw).hexdigest()
    if s['kind']=='pdf':
+    if s['url']==PDF:
+     try:
+      ban=ROOT/'ban/95280.json'
+      if ban.exists() and 0 <= time.time()-json.loads(ban.read_text())['downloaded_at'] < 86400:
+       addresses=json.loads(ban.read_text())['rows']
+      else:
+       from ban_addresses import download
+       try: addresses=download('95280')
+       except Exception:
+        if not ban.exists() or not 0 <= time.time()-json.loads(ban.read_text())['downloaded_at'] < 604800: raise
+        addresses=json.loads(ban.read_text())['rows']
+      export_city(ROOT,addresses,raw)
+     except Exception as e: print('Goussainville:',str(e),flush=True)
     pages=extract_pdf(raw); result={'kind':'pdf','sha256':digest,'pages':pages,'map_inventory':map_inventory(raw),'status':'requires_sector_validation'}
     if s.get('format')=='explicit_street_table' and s.get('code_insee') and s.get('year'):
      records=validation_agent(read_agent(pages,s['code_insee'],int(s['year']),s['url'])); result['records']=valid_records({'schema':1,'records':records}); result['status']='explicit_rows' if records else 'requires_sector_validation'
@@ -116,6 +130,12 @@ def loop(stop):
 async def lifespan(app):
  stop=threading.Event(); threading.Thread(target=loop,args=(stop,),daemon=True).start(); yield; stop.set()
 app=FastAPI(title='SPJI Municipal',version='4.12',lifespan=lifespan)
+@app.get('/95280.json')
+def goussainville_feed():
+ path=ROOT/'95280.json'
+ if not path.exists(): raise HTTPException(503,'Calendrier en préparation')
+ return json.loads(path.read_text(encoding='utf8'))
+
 @app.get('/')
 def root():
  return {'service':'SPJI Municipal','docs':'/docs','health':'/health'}
@@ -160,7 +180,7 @@ def parking_zones(code: str, lon: float=Query(...,ge=-180,le=180), lat: float=Qu
 @app.get('/municipal-guidance/{code}')
 def municipal_guidance(code: str):
  if code!='95280': return {'status':'unsupported','parking':None,'collection':None}
- return {'status':'partial','parking':{'scope':'commune_information','street_verified':False,'rule':'alterne_standard','first_half':'odd','second_half':'even','source':'https://www.ville-goussainville.fr/14729-stationnement-et-deplacements.htm','orders':'https://www.ville-goussainville.fr/16955-les-arretes-de-voirie.htm'},'collection':{'year':2026,'sector_required':True,'source':'https://www.sigidurs.fr/wp-content/uploads/2025/12/CALENDRIER-2026-8p-GOUSSAINVILLE.pdf'}}
+ return {'status':'partial','parking':{'scope':'commune_information','street_verified':False,'rule':'alterne_standard','first_half':'odd','second_half':'even','source':'https://www.ville-goussainville.fr/14729-stationnement-et-deplacements.htm','orders':'https://www.ville-goussainville.fr/16955-les-arretes-de-voirie.htm'},'collection':{'year':2026,'years':[2026,2027],'sources':[PDF,BOOK],'feed':'/95280.json','sector_required':True,'source':'https://www.sigidurs.fr/wp-content/uploads/2025/12/CALENDRIER-2026-8p-GOUSSAINVILLE.pdf'}}
 
 @app.get('/sector-review/{code}')
 def sector_review(code: str):
