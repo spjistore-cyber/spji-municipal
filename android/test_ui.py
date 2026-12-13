@@ -111,3 +111,23 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     assert 'Collecte ·' not in p.inner_text('#fr')
     assert not errors,errors
     print('OK météo, consentement, stationnement conditionnel, 24 communes 974 et absence de règle hors zone')
+    p.set_viewport_size(dict(width=320,height=720))
+    p.evaluate("page(2);goMonth('2026-12')")
+    assert p.locator('.dateCell').count()==31
+    p.click('[aria-label="2026-12-15"]')
+    assert 'Stationnement' in p.inner_text('#events')
+    p.click('#next')
+    assert p.input_value('#month')=='2027-01'
+    p.click('#prev')
+    assert p.evaluate('document.documentElement.scrollWidth<=320')
+    p.evaluate("""page(4);const firstPicker=document.querySelector('#palette input');firstPicker.value='#bb3399';firstPicker.onchange();page(2)""")
+    assert p.locator('#monthgrid [fill="#bb3399"]').count()>0
+    p.reload()
+    assert p.evaluate("colors[0]==='#bb3399'")
+    assert p.is_visible('#parkRing') and ':' in p.inner_text('#parkTime')
+    p.evaluate('page(3)')
+    p.select_option('#sign','fixed')
+    p.evaluate('page(0)')
+    assert 'Voir le panneau' in p.inner_text('#parkTime')
+    assert not errors,errors
+    print('OK 320 px, mois, voiture, détails, couleur persistante et inhibition du compteur')

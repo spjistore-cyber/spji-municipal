@@ -1,3 +1,16 @@
+# Recette 4.17.0
+
+[Calendrier](preuves/calendrier17.png) · [Accueil et stationnement](preuves/parking17.png) · [Résultats](preuves/tests17.txt)
+
+Captures Chromium sur les ressources de l’APK. Le thème sombre est activé pour les nouvelles installations. Le choix précédent reste prioritaire. Modifier les couvercles dans Réglages, puis ouvrir Agenda. Les voitures indiquent les dates générales de changement en cas d’alternance semi-mensuelle. Le calcul utilise le fuseau de Paris et la plage générale de 20 h 30 à 21 h, sous réserve de dispositions locales. Il ne valide ni une rue ni un emplacement. La déclaration d’une restriction est temporaire, liée à l’adresse et à la journée.
+
+Dans Adresse, choisir Autre commune, puis sélectionner un résultat IGN. Le client rapproche les lignes publiées du flux municipal par code INSEE, voie et numéro si requis. Le flux général consulté pendant les tests était vide. Le flux distinct de Goussainville reste embarqué. Lors de la vérification, son empreinte sur Pages renvoyait HTTP 404.
+
+Pour Nantes, les jeux de données ouverts de Nantes Métropole sont téléchargés indépendamment du flux général. Les jours habituels sont affichés pour les voies sans ambiguïté et sans observation particulière. Les reports ne sont pas calculés. La zone estimée au numéro ne constitue pas un droit de stationner. Ces résultats restent dans la recherche. Les exemples ci-dessous ont été vérifiés avec les exports réels et une réponse IGN, sans test de bout en bout du réseau sur téléphone physique.
+
+- [Jours de collecte](https://data.nantesmetropole.fr/explore/dataset/244400404_jours-collectes-dechets-nantes/)
+- [Zones de stationnement](https://data.nantesmetropole.fr/explore/dataset/244400404_stationnement-nantes-zones/)
+
 # Recette 4.16.0
 
 [Tests et empreintes des fichiers](preuves/tests16.txt)

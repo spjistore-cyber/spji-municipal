@@ -1,0 +1,24 @@
+...............................
+----------------------------------------------------------------------
+Ran 31 tests in 0.410s
+
+OK
+OK 320px, favoris, retour à la première adresse, export ICS, contrôles du flux
+OK APK: recherche BAN, 4 flux, changement année, rendez-vous, Jour J, largeur 360, persistance, saisie inconnue
+OK extension simulée 2028, export, refus du retour en arrière
+OK météo, consentement, stationnement conditionnel, 24 communes 974 et absence de règle hors zone
+OK 320 px, mois, voiture, détails, couleur persistante et inhibition du compteur
+BAN 7832 2026-12-13T03:19:20+00:00
+Certificat de développement SHA-256 1e255593de22ab78db4b4903023b49681d405ff208ab0f334d99af6509dfbd66
+versionCode 41700
+versionName 4.17.0
+2f85dedba792deef4ebfbd9fd345284b81c7d5ddacb04fc23ca71b468a8d8c7e SPJI.apk
+ebc981fcef84cd17402007a349696e5cd036b14fc2fd8f6ebae180752ff99aaa SPJI-unsigned.aab
+IGN / Nantes Métropole Rouge
+Exemple collecte ['Bac bleu · vendredi', 'Bac jaune · mardi']
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.spji.cityassistant/.Main }
+    versionName=4.17.0
+  mCurrentFocus=Window{45d9c11 u0 com.spji.cityassistant/com.spji.cityassistant.Main}
+12-13 04:20:37.420  1844  1881 I ActivityManager: Displayed com.spji.cityassistant/.Main: +10s650ms
