@@ -45,3 +45,15 @@ Une adresse IGN par commune, requêtes directes depuis Node via curl aux service
 La source [Cœur de France](https://opendata.cc-coeurdefrance.fr/explore/dataset/calendrier-de-collecte-des-dechets/) a fourni 20 lignes pour 19 communes. Lecture des fréquences pour 18 communes en 2026. Saint-Amand-Montrond est exclue car ses deux zones exigent une correspondance supplémentaire. Le moteur refuse d’en déduire les reports.
 
 Sources principales [GPSO collectes](https://data.seineouest.fr/explore/dataset/secteur-de-la-collecte-menagere/), [GPSO stationnement](https://data.seineouest.fr/explore/dataset/zones-de-stationnement/), [Paris tarifs](https://opendata.paris.fr/explore/dataset/stationnement-sur-voie-publique-zones-tarifaires/).
+
+## Assemblage natif du 13 décembre 2026
+
+Gradle 8.14.3 a terminé assembleRelease et bundleRelease en 34 min 37 s. Sur 486 tâches, 462 ont été exécutées et 24 étaient à jour. Version vérifiée dans l’APK com.spji.cityassistant 4.12.2, code 92, Android minimum 24, cible 36, arm64-v8a exclusivement. Le profil de compilation local utilise le certificat de test Android Debug et les réglages Expo par défaut. Ne pas publier ces binaires sur Google Play. Prévoir une compilation de production avec les réglages de monétisation du propriétaire et sa clé de publication existante.
+
+| Fichier privé | Octets | SHA-256 |
+| --- | ---: | --- |
+| APK | 41 467 017 | 0e3445eb471f37a503d92a07c23839725c8b6fd5212fbe6e462fb4b60958d620 |
+| AAB | 30 491 031 | d4b3d70a86d5997e67ed97ae62218d670c607c6101a0f7eb976654c3b5041f31 |
+| ZIP de sources livré | 8 431 854 | 4b676bcec7a4e3020a90432e432eb116f0ff53f95f9281b6444b49c2f985faa7 |
+
+Les empreintes des trois téléchargements locaux ont été comparées à celles des originaux. Contrôles réussis avec apksigner v2, zipalign -P 16, bundletool validate, jarsigner et le contrôle CRC des entrées ZIP. Le certificat de test est auto-signé. Les deux binaires embarquent le même index.android.bundle de 2 742 168 octets contenant les connecteurs Preview 78. L’export Expo autonome mentionné plus haut est une compilation distincte. Aucune installation ni validation sur un téléphone physique, aucune vérification des notifications en arrière-plan sur cette version. Les fichiers sont servis temporairement dans la session privée.
