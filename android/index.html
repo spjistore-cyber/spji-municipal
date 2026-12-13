@@ -94,8 +94,29 @@ footer{line-height:1.6}
 #national{margin:14px 0}#national summary{font-weight:bold;padding:10px 0}
 #sign{width:100%;padding:12px;border-radius:12px;font-size:16px}
 body.finding #national{display:none}
+body.dark{--bg:#082e28;--paper:#173f37;--accent:#8de4c8;--line:#49796e}
+.brand{line-height:1.15;padding:12px 16px}.brand span{margin:0;color:var(--ink);font-weight:400}
+body.ag header,body.ag #where,body.ag #advice{display:none}
+#calendar,#parkHome{background:var(--paper);border-radius:20px;padding:15px;grid-column:1/-1}
+#calendar h2,#parkHome h2{margin:0 0 12px;font-size:20px;line-height:1.2}
+#monthgrid{gap:0;grid-template-columns:repeat(7,minmax(0,1fr));margin:12px 0}
+#monthgrid span{padding:0;font-size:16px;border-radius:0}
+#monthgrid .dateCell{cursor:pointer;min-height:60px;box-shadow:0 0 0 .6px #95bdb2;line-height:22px}
+#monthgrid .picked{background:#007f6b;color:white;font-weight:bold}
+#monthgrid svg{width:47%;max-width:21px;height:21px;vertical-align:top}
+#monthgrid .many svg{width:32%}
+.monthBar{display:grid;grid-template-columns:12% 39% 27% 12%;justify-content:space-between}
+.monthBar>*{padding:6px 0;text-align:center;min-height:44px;font-size:15px}
+#calendar button,.monthBar select{background:#108c7b19;color:var(--accent);border-radius:13px;font-weight:bold}
+#parkHome{margin:12px 0;text-align:left}
+#parkHome .street{background:#dcece6;margin:0}
+#timer{display:flex;align-items:center;padding:13px 10px;background:#00796626;border-radius:16px;margin-top:8px;font-variant-numeric:tabular-nums}
+#timer strong{font-size:23px;display:block}
+#timer .ring{background:conic-gradient(#62deb4 var(--p),#588d8266 0);flex-shrink:0}
+#timer small{font-size:12px}
+#palette input{display:block;width:100%;height:45px}
 </style>
-<div class="brand"><img src="icon.png" alt="">SPJI <span>City Assistant</span><button aria-label="Choisir le thème" id="theme">◐</button></div><header><svg viewBox="0 0 124 120" aria-hidden="true">
+<div class="brand"><img src="icon.png" alt=""><div>SPJI CITY<br><span>ASSISTANT</span></div><button aria-label="Choisir le thème" id="theme">◐</button></div><header><svg viewBox="0 0 124 120" aria-hidden="true">
 <path fill="#40bb91" d="M0 105L60 79L124 94V120H0Z"/>
 <path fill="#ffd49a" d="M19 48L47 36V95L19 108Z"/><path fill="#c27751" d="M47 36L64 45V102L47 95Z"/>
 <path fill="#fff3cd" d="M19 48L47 36L64 45L36 57Z"/><path fill="#245461" d="M19 48L31 23L57 12L47 36Z"/>
@@ -118,16 +139,23 @@ body.finding #national{display:none}
 <section id="home"><div class="heading"><h2>Mes collectes</h2><label for="day">À partir du</label></div>
 <input id="day" type="date" min="2026-01-01" max="2027-12-31">
 <section id="cards" aria-live="polite"></section><p id="sector"></p>
-<button class="mini" onclick="page(3)"><img src="street.png" alt=""><span>Stationnement<small>Vérifier la signalisation</small></span><b>›</b></button>
+<div id="parkHome"><h2>Stationnement</h2><img class="street" src="street.png" alt="Schéma indicatif de la rue">
+<div id="timer"><div class="ring" id="parkRing"><b id="parkDays"></b></div><div><small id="parkLabel"></small><strong id="parkTime"></strong><small id="parkTarget"></small></div></div>
+<p id="parkNote"></p><button onclick="page(3)">Vérifier la signalisation ›</button></div>
 </section>
-<section id="calendar" hidden><h2>Mon calendrier</h2><input aria-label="Mois" type="month" id="month" min="2026-01" max="2027-12"><button id="export">Exporter ce mois en .ics</button><p id="exportState" role="status"></p><div id="monthgrid"></div><div id="events"></div></section>
+<section id="calendar" hidden><h2>Calendrier des collectes et du parking</h2>
+<input hidden type="month" id="month" min="2026-01" max="2027-12">
+<div class="monthBar"><button id="prev" aria-label="Mois précédent">‹</button><select id="mon" aria-label="Mois"></select><select id="yr" aria-label="Année"></select><button id="next" aria-label="Mois suivant">›</button></div>
+<div id="monthgrid"></div><button id="now">Aujourd’hui</button><h2 id="focusDate" style="margin-top:16px"></h2><div id="events"></div>
+<p id="key"></p><button onclick="page(4)">Couleur des couvercles ›</button>
+<button id="export">Exporter les collectes en .ics</button><p id="exportState" role="status"></p></section>
 <section id="parking" hidden><h2>Stationnement · Goussainville</h2>
 <img class="street" src="street.png" alt="Schéma de rue sans côté autorisé confirmé">
 <p id="parkAddr"></p><label for="sign">Signalisation observée sur ce tronçon</label>
 <select id="sign"><option value="">Non vérifiée</option><option value="alternate">Alternance municipale confirmée</option><option value="ban">Interdiction ou place réservée</option><option value="fixed">Côté fixe ou marquage spécifique</option><option value="works">Travaux ou arrêté temporaire</option></select>
 <div id="rule" role="status"></div><p>Aucune autorisation déduite. Les panneaux et arrêtés priment. La mairie ne précise pas ici l’heure de bascule.</p>
 <button onclick="link(0)">Règlement municipal ↗</button><button onclick="link(1)">Arrêtés de voirie ↗</button></section>
-<section id="settings" hidden><h2>Mes préférences</h2><p>SPJI City Assistant · 4.16.0</p>
+<section id="settings" hidden><h2>Mes préférences</h2><p>SPJI City Assistant · 4.17.0</p>
 <label><input type="checkbox" id="notify"> Rappel végétaux la veille vers 19 h</label>
 <button onclick="if(native)native.testNotification()">Tester les notifications</button><p>Selon autorisation Android et économie de batterie. Aucun rappel sur un secteur estimé.</p>
 <label><input type="checkbox" id="large"> Texte agrandi</label>
@@ -145,7 +173,7 @@ body.finding #national{display:none}
 <script src="data.js"></script>
 <script>
 const $=id=>document.getElementById(id)
-document.body.classList.toggle('dark',localStorage.theme==='dark')
+document.body.classList.toggle('dark',localStorage.theme!=='light')
 $('theme').onclick=()=>{localStorage.theme=document.body.classList.toggle('dark')?'dark':'light'}
 const bundled=city
 function validYears(d){
@@ -272,11 +300,70 @@ $('fg').onclick=()=>{
  if(native)native.searchFrance(q,++requestId)
  else $('fr').textContent='Recherche disponible dans l’application Android.'
 }
+function matchStreet(s){
+ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
+}
+function zoneAt(rows,x,y){
+ const zones=new Set()
+ function inside(ring){
+  let hit=false
+  for(let j=1;j<ring.length;j++){
+   const [a,b]=ring[j-1],[c,d]=ring[j]
+   if(Math.abs((x-a)*(d-b)-(y-b)*(c-a))<1e-12&&x>=Math.min(a,c)&&x<=Math.max(a,c)&&y>=Math.min(b,d)&&y<=Math.max(b,d))return null
+   if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit
+  }
+  return hit
+ }
+ for(const r of rows){
+  if(!['Jaune','Bleue','Rouge','Piétonne'].includes(r.secteur)||!r.geo_shape)continue
+  const g=r.geo_shape.geometry
+  const polys=g.type==='MultiPolygon'?g.coordinates:g.type==='Polygon'?[g.coordinates]:[]
+  if(polys.some(poly=>inside(poly[0])===true&&poly.slice(1).every(h=>inside(h)===false)))zones.add(r.secteur)
+ }
+ return zones.size===1?[...zones][0]:''
+}
+function weeklyRules(rows,street){
+ const group=rows.filter(r=>r.commune==='NANTES'&&matchStreet(r.libelle)===matchStreet(street))
+ const r=group[0]
+ if(group.length!==1||r.type_collecte!=='unique'||r.mode_collecte!=='bacs'||r.prestation_collecte!=='bacs bleus et bacs jaunes'||r.obs_prestation_collecte||r.obs_jour_collecte||r.obs_quartier)return []
+ return ['bleu','jaune'].map(c=>{
+  const day=matchStreet(r[c+'_jour_collecte'])
+  return ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'].includes(day)?'Bac '+c+' · '+day:''
+ }).filter(Boolean)
+}
+let target=null
+function localResponse(id,kind,data){
+ if(!target||target.id!==id||requestId!==id)return
+ const {street,code,number,xy,box}=target
+ const lines=[]
+ try{
+  if(kind==='zone'&&xy&&number){
+   const z=zoneAt(data,...xy)
+   if(z)lines.push('Zone '+z.toLowerCase()+' estimée au numéro · Nantes Métropole. Vérifiez le côté et les panneaux.')
+  }
+  if(kind==='days'){
+   const found=weeklyRules(data,street)
+   if(found.length)lines.push('Nantes Métropole · semaine habituelle, hors reports et jours fériés',...found)
+  }
+  if(kind==='feed'&&data.schema===1){
+   const now=code.startsWith('974')?new Intl.DateTimeFormat('sv-SE',{timeZone:'Indian/Reunion'}).format(new Date()):today()
+   const found=data.records.filter(r=>r.code_insee===code&&r.valid_from<=now&&now<=r.valid_until&&matchStreet(r.rue)===matchStreet(street)&&(r.scope==='street'&&r.numero==null||r.scope==='address'&&number&&matchStreet(r.numero)===matchStreet(number)))
+   for(const r of found){
+    if(found.filter(a=>a.type_bac===r.type_bac).length!==1)continue
+    const dates=r.dates.filter(v=>/^20\d\d-\d\d-\d\d$/.test(v)&&v>=now&&v<=r.valid_until&&new Date(v).toISOString().slice(0,10)===v)
+    if(dates.length)lines.push(r.type_bac+' · '+dates.slice(0,4).map(v=>v.split('-').reverse().join('/')).join(' · '))
+   }
+  }
+ }catch(e){return}
+ if(lines.length){
+  const block=document.createElement('p');block.style.whiteSpace='pre-line';block.textContent=lines.join('\n');box.appendChild(block)
+ }
+}
 function franceResults(id,rows){
  if(id!==requestId)return
  const box=$('fr')
  box.textContent=!rows?'Service IGN indisponible.':rows.length?'Choisir le résultat IGN':'Aucun résultat.'
- if(rows)for(const [label,code,context] of rows){
+ if(rows)for(const [label,code,context,street,number,xy] of rows){
   const btn=document.createElement('button')
   btn.textContent=label+' · '+context
   btn.onclick=()=>{
@@ -284,6 +371,11 @@ function franceResults(id,rows){
    const info=document.createElement('p');box.appendChild(info)
    if(code==='95280'){info.textContent='Utilisez la recherche locale ci-dessus pour activer les collectes.';return}
    info.textContent='Calendrier non intégré. Stationnement non vérifié. Consultez la mairie et les panneaux. Le tableau de bord reste sur Goussainville.'
+   if(street&&matchStreet(street)){
+    info.textContent='Seules les données disponibles sont affichées. Aucun côté autorisé déduit. Accueil et agenda restent sur Goussainville.'
+    target={id:++requestId,street,code,number,xy,box}
+    if(native)native.localData(requestId,code)
+   }
    const group=[['TCO',7,8,13,15,23],['CINOR',11,18,20],['CIVIS',1,4,5,14,16,24],['CASUD',3,12,17,22],['CIREST',2,6,9,10,19,21]].findIndex(g=>code.startsWith('974')&&g.includes(Number(code.slice(3))))
    function openBtn(text,i){const b=document.createElement('button');b.textContent=text+' ↗';b.onclick=()=>link(i);box.appendChild(b)}
    if(group>=0)openBtn('Collecte · '+['TCO','CINOR','CIVIS','CASUD','CIREST'][group],4+group)
@@ -313,10 +405,52 @@ function updateWidget(){
  if(!native)return
  native.widget(JSON.stringify(flows(selected).map(a=>a||[])),JSON.stringify(colors))
 }
+let focusDay=today(),observed='',observedAt=''
+function signMode(){return selected&&observedAt===selected[0]+'|'+today()?observed:''}
+function parisSeconds(){
+ const [h,m,s]=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date()).split(':').map(Number)
+ return h*3600+m*60+s
+}
+function countdown(){
+ const mode=signMode(),d=new Date(today()+'T00:00Z'),start=+d,seconds=parisSeconds()
+ const blocked=mode&&mode!=='alternate'
+ $('parkLabel').textContent=blocked?'ALTERNANCE ÉCARTÉE':mode?'CHANGEMENT INDICATIF':'REPÈRE COMMUNAL'
+ $('parkNote').textContent=blocked?'Respectez la restriction signalée.':mode?'Alternance déclarée · horaire général sous réserve des arrêtés.':'Si alternance applicable uniquement. Rue non vérifiée.'
+ if(blocked){$('parkTime').textContent='Voir le panneau';$('parkDays').textContent='—';$('parkTarget').textContent='';$('parkRing').style.setProperty('--p','0%');return}
+ for(let i=0;i<18;i++){
+  const n=d.getUTCDate(),end=new Date(+d+86400000).getUTCDate()===1
+  if(n===15||end){
+   const left=i*86400+73800-seconds
+   if(left>=0||left>-1800){
+    const t=Math.max(left,0)
+    $('parkDays').textContent=Math.floor(t/86400)+' j'
+    $('parkRing').style.setProperty('--p',Math.min(100,t/14688)+'%')
+    $('parkTime').textContent=left<0?'En cours':new Date(t*1000).toISOString().slice(11,19)
+    $('parkTarget').textContent=d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',timeZone:'UTC'})+' · 20 h 30 – 21 h'
+    return
+   }
+  }
+  d.setUTCDate(n+1)
+ }
+}
+setInterval(countdown,1000)
+function goMonth(m){
+ if(m<'2026-01'||m>city.validUntil.slice(0,7))return
+ $('month').value=m;focusDay=m===today().slice(0,7)?today():m+'-01';agenda()
+}
+for(let n=0;n<12;n++)$('mon').add(new Option(new Date(2026,n,1).toLocaleDateString('fr-FR',{month:'long'}),String(n+1).padStart(2,'0')))
+$('mon').onchange=$('yr').onchange=()=>goMonth($('yr').value+'-'+$('mon').value)
+$('now').onclick=()=>goMonth(today().slice(0,7))
+for(const [id,delta] of [['prev',-1],['next',1]])$(id).onclick=()=>{const d=new Date($('month').value+'-01');d.setUTCMonth(d.getUTCMonth()+delta);goMonth(d.toISOString().slice(0,7))}
 function agenda(){
  const m=$('month').value,grid=$('monthgrid')
  grid.textContent='';$('events').textContent=''
  if(!/^20\d\d-\d\d$/.test(m)||m>city.validUntil.slice(0,7))return
+ $('mon').value=m.slice(5);$('yr').textContent=''
+ for(let y=2026;y<=Number(city.validUntil.slice(0,4));y++)$('yr').add(new Option(y,y))
+ $('yr').value=m.slice(0,4);$('prev').disabled=m==='2026-01';$('next').disabled=m===city.validUntil.slice(0,7)
+ if(!focusDay.startsWith(m))focusDay=m+'-01'
+ $('focusDate').textContent=focusDay
  const dates=flows(selected);$('exportState').textContent=''
  const first=new Date(m+'-01T12:00Z')
  for(const w of 'LMMJVSD'){const cell=document.createElement('span');cell.textContent=w;grid.appendChild(cell)}
@@ -327,13 +461,24 @@ function agenda(){
   let cell=document.createElement('span');cell.textContent=i;cell.appendChild(document.createElement('br'))
   dates.forEach((list,k)=>{
    if(!list||!list.includes(d))return
-   cell.insertAdjacentHTML('beforeend','<b style="background:'+colors[k]+'"></b>')
+   cell.insertAdjacentHTML('beforeend',k===3?'📦':bin(colors[k]))
+   if(d!==focusDay)return
    const line=document.createElement('article')
    line.innerHTML=(k===3?'':bin(colors[k]))+'<div><strong>'+i+' · '+names[k]+'</strong><small>'+(k===0?'Le jour avant '+(selected[1]>=4?'9 h':'12 h'):'La veille au soir')+(k===3&&d==='2026-01-09'?' · report du 1er janvier':'')+'</small></div>'
    $('events').appendChild(line)
   })
+  if((i===15||new Date(Date.parse(d)+86400000).getUTCDate()===1)&&(!signMode()||signMode()==='alternate')){
+   cell.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" fill="#ff982e"><path d="M3 10L6 4H18L21 10V21H18V18H6V21H3ZM6 10H18L16.5 6H7.5Z M5 13V15H8V13ZM16 13V15H19V13Z" fill-rule="evenodd"/></svg>')
+   if(d===focusDay)$('events').append('Stationnement · changement indicatif si alternance applicable, 20 h 30 – 21 h.')
+  }
+  cell.className='dateCell'+(d===focusDay?' picked':'')+(cell.querySelectorAll('svg').length>2?' many':'')
+  cell.tabIndex=0;cell.setAttribute('role','button');cell.setAttribute('aria-label',d)
+  cell.onclick=()=>{focusDay=d;agenda()}
+  cell.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')cell.click()}
   grid.appendChild(cell)
  }
+ if(!$('events').textContent)$('events').textContent='Aucun événement enregistré. '
+ $('key').textContent='Voiture orange · repère conditionnel de quinzaine. Les panneaux et arrêtés priment.'
  if(!selected||selected.slice(1,3).includes(-1))$('events').append('Les flux sans secteur identifié ne figurent pas dans cette liste.')
 }
 function ical(month){
@@ -360,7 +505,7 @@ $('export').onclick=()=>{
 function exportDone(result){
  $('exportState').textContent=['Export annulé.','Calendrier enregistré.','Impossible d’enregistrer le calendrier.'][result]
 }
-$('sign').onchange=()=>parking(today())
+$('sign').onchange=()=>{observed=$('sign').value;observedAt=selected[0]+'|'+today();parking(today());countdown()}
 function parking(d){
  $('parkAddr').textContent=selected?selected[0]+' · rue non vérifiée par la mairie dans l’application':'Sélectionnez une adresse à Goussainville.'
  $('sign').disabled=!selected
@@ -409,13 +554,14 @@ $('pin').onclick=()=>{
  showHomes()
 }
 function page(n){
+ document.body.classList.toggle('ag',n===2);countdown()
  finishSearch()
  if(n===0&&!selected){showHomes()}
  ['home','lookup','calendar','parking','settings'].forEach((id,i)=>$(id).hidden=n!==i&&!(i===1&&n===0&&!selected))
  document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-current',String(i===n)))
  if(n===1){map();showHomes()}
  if(n===2)agenda()
- if(n===3){$('sign').value='';parking(today())}
+ if(n===3){$('sign').value=signMode();parking(today())}
  window.scrollTo(0,0)
 }
 function status(){
@@ -436,7 +582,7 @@ names.slice(0,3).forEach((name,i)=>{
  const label=document.createElement('label')
  label.textContent=name
  const picker=document.createElement('input');picker.type='color';picker.value=colors[i]
- picker.onchange=()=>{localStorage['c'+i]=colors[i]=picker.value;render();plan()}
+ picker.onchange=()=>{localStorage['c'+i]=colors[i]=picker.value;render();agenda();plan()}
  label.appendChild(picker);$('palette').appendChild(label)
 })
 for(const id of ['large','notify','wx']){

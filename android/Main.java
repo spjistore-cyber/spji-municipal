@@ -136,13 +136,33 @@ public class Main extends Activity {
                         JSONObject p=features.getJSONObject(i).getJSONObject("properties");
                         String code=p.optString("citycode");
                         if(code.matches("[0-9][0-9AB][0-9]{3}")&&p.optString("_type","address").equals("address"))
-                            out.put(new JSONArray().put(p.getString("label")).put(code).put(p.optString("context")));
+                            out.put(new JSONArray().put(p.getString("label")).put(code).put(p.optString("context"))
+                                .put(p.optString("street",p.optString("type").equals("street")?p.optString("name"):""))
+                                .put(p.optString("housenumber")).put(features.getJSONObject(i).getJSONObject("geometry").getJSONArray("coordinates")));
                     }
                     data=out.toString();
                 }catch(Exception ignored){}
                 final String safe=JSONObject.quote(data);
                 runOnUiThread(()->view.evaluateJavascript("franceResults("+id+",JSON.parse("+safe+"))",null));
             }).start();
+        }
+        private void dataset(int id,String kind,String url,int max){
+            new Thread(()->{
+                try{
+                    String raw=read(url,max);
+                    String js="localResponse("+id+",'"+kind+"',JSON.parse("+JSONObject.quote(raw)+"))";
+                    runOnUiThread(()->view.evaluateJavascript(js,null));
+                }catch(Exception ignored){}
+            }).start();
+        }
+        @JavascriptInterface public void localData(int id,String code){
+            if(code==null||!code.matches("[0-9][0-9AB][0-9]{3}"))return;
+            dataset(id,"feed",BASE+"feed.json",5000000);
+            if(code.equals("44109")){
+                String base="https://data.nantesmetropole.fr/api/explore/v2.1/catalog/datasets/244400404_";
+                dataset(id,"zone",base+"stationnement-nantes-zones/exports/json",1000000);
+                dataset(id,"days",base+"jours-collectes-dechets-nantes/exports/json",3000000);
+            }
         }
         @JavascriptInterface public void weather(){
             new Thread(()->{
