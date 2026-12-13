@@ -27,4 +27,7 @@ jobs:
           python-version: '3.12'
       - run: pip install 'requests>=2.32,<3' 'PyMuPDF>=1.24,<2' 'numpy>=1.26,<3'
       - run: python cold_start.py "$RUNNER_TEMP/sigidurs"
-      - run: python check_acquisition.py "$RUNNER_TEMP/sigidurs"
+      - name: Contrôler indépendamment les PDF, la ville et la BAN
+        run: python check_acquisition.py "$RUNNER_TEMP/sigidurs" --core
+      - name: Contrôler les cartes et le calendrier en ligne
+        run: python check_acquisition.py "$RUNNER_TEMP/sigidurs"
