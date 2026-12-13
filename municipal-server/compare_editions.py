@@ -2,7 +2,6 @@
 import sys
 import json
 from pathlib import Path
-import cv2
 import numpy as np
 from goussainville import MAPS
 
@@ -14,6 +13,7 @@ PALETTES = [
 
 
 def compare(addresses, folder):
+    import cv2
     points = (np.array([a[4:] for a in addresses])-[2.47,49.03])*10000
     for i,(page,palette) in enumerate(PALETTES):
         rgb = cv2.imread(str(Path(folder)/f'p{page}.png'))

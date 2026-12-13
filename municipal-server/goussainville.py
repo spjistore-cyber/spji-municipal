@@ -4,7 +4,6 @@ import json
 from datetime import date, timedelta
 from pathlib import Path
 
-import cv2
 import fitz
 import numpy as np
 
@@ -49,6 +48,7 @@ MAPS = [
 
 
 def sectors(doc, points, profile):
+    import cv2
     page, transform, colors, codes = profile
     pix = doc[page].get_pixmap(matrix=fitz.Matrix(2, 2), colorspace=fitz.csRGB)
     rgb = np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width, 3)

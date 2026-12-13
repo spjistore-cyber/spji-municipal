@@ -1,8 +1,10 @@
 """Read the public Sigidurs viewer. Only accept the verified Goussainville layout."""
 from datetime import date
 import hashlib,json,re
-from goussainville import GREEN, BOOK
-from server import fetch
+# Imports du serveur différés pour le lecteur autonome.
+def fetch(*args):
+    from server import fetch as download
+    return download(*args)
 
 NEWS='https://www.sigidurs.fr/wp-json/wp/v2/posts?search=calendrier&per_page=20&_fields=link,date,content'
 MAPS={
@@ -63,6 +65,7 @@ def read(book,get=fetch):
     return year,calendar(page(5).decode(),year)
 
 def discover(get=fetch):
+    from goussainville import GREEN, BOOK
     result={}
     posts=json.loads(get(NEWS,{'www.sigidurs.fr'}))
     for sub in sorted(set(re.findall(r'https://www\.calameo\.com/subscriptions/(\d{1,10})',str(posts)))):
