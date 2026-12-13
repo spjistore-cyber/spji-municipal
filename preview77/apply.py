@@ -1,7 +1,7 @@
 """Build Preview 77 from the owner's private Preview 76 source."""
 from pathlib import Path
 import hashlib,sys,zipfile,urllib.request
-HASHES={'civis.js': '3b21706f4fa75c98bb23058c45c18207e838cbfd12940e01e9f4c6598437ad27', 'national.js': 'f7f7d3f14ede4e246993db1bc130b66cea9ebe5d0ca64dea1182bb8d13105d31', 'territories.js': '0641020ca3ee949290c35d22847f0fc8235781ef15babe9855626718a339e271', 'national.test.cjs': '7b8a7e80ce7c4d49860c166e35d5003204da3a1bc0ed5cf997820558b462c853'}
+HASHES={'civis.js': '3b21706f4fa75c98bb23058c45c18207e838cbfd12940e01e9f4c6598437ad27', 'national.js': 'f7f7d3f14ede4e246993db1bc130b66cea9ebe5d0ca64dea1182bb8d13105d31', 'territories.js': '0641020ca3ee949290c35d22847f0fc8235781ef15babe9855626718a339e271', 'national.test.cjs': 'a65ac84a60a3dd9e20aeee4601f9c276df111e6324402e81f9909e47675c4823'}
 HERE=Path(__file__).resolve().parent
 def patch(root):
     def edit(name,old,new):
@@ -29,6 +29,8 @@ def patch(root):
     edit('municipal.js',"let regionalLinks=[];", """const extra=await nationalTask;
  let regionalLinks=extra.links;
  bins.push(...extra.bins);""")
+    edit('municipal.js','regionalLinks=await calendars(address,fetcher)','regionalLinks.push(...await calendars(address,fetcher))')
+    edit('municipal.js','&&!regionalLinks.length&&!municipalHint','&&!regionalLinks.length&&!extra.zone&&!extra.parkingLinks.length&&!municipalHint')
     edit('municipal.js','return {parkingZone:await zonePromise,agent,',"""if(extra.zone||extra.bins.length||extra.links.length||extra.parkingLinks.length){
     if(agent.status==='offline')agent={...agent,status:'sources_found'};
     agent.authority=extra.authority;

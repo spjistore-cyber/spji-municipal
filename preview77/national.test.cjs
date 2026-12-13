@@ -51,3 +51,16 @@ test('CIVIS distingue rue entière, numéro, ambiguïté et domaine',()=>{
  assert.equal(select([n,n],'4'),null);
  assert.equal(link({datasets:[{civis:true,url:'https://example.org/a.pdf'}]}),undefined);
 });
+test('lookup et merge conservent les jours habituels malgré la panne des autres sources',async()=>{
+ const address={street:'Rue Exemple',city:'Nantes',code:'44109',number:'9'};
+ const row={commune:'Nantes',libelle:address.street,type_collecte:'unique',mode_collecte:'bacs',prestation_collecte:'bacs bleus et bacs jaunes',bleu_jour_collecte:'lundi'};
+ const fetcher=async url=>{
+  if(!url.includes('jours-collectes-dechets-nantes'))throw Error('offline');
+  return {ok:true,json:async()=>({total_count:1,results:[row]})};
+ };
+ const {lookup,merge}=require('./sync');
+ const d=merge({address,bins:[]},await lookup(address,fetcher));
+ assert.match(summary(d),/lundi/);
+ assert.equal(d.bins.length,0);
+ assert.equal(d.parking,false);
+});
