@@ -25,7 +25,7 @@ public class Main extends Activity {
         "https://calendrier.collecte.civis.re/",
         "https://www.casud.re/au-quotidien/preserver-lenvironnement/collecte-et-traitement-des-dechets",
         "https://www.cirest.fr/",
-        "https://lannuaire.service-public.gouv.fr/"};
+        "https://lannuaire.service-public.gouv.fr/","https://www.openstreetmap.org/copyright"};
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         view=new WebView(this);
@@ -43,6 +43,7 @@ public class Main extends Activity {
             return i;
         });
         WebSettings settings=view.getSettings();
+        settings.setUserAgentString(settings.getUserAgentString()+" SPJI/4.18 (github.com/spjistore-cyber/spji-municipal)");
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
@@ -57,7 +58,7 @@ public class Main extends Activity {
     }
     static String read(String url,int limit)throws Exception{
         HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
-        c.setRequestProperty("User-Agent","SPJI/4.16 github.com/spjistore-cyber/spji-municipal");
+        c.setRequestProperty("User-Agent","SPJI/4.18 github.com/spjistore-cyber/spji-municipal");
         c.setConnectTimeout(6000); c.setReadTimeout(9000); c.setInstanceFollowRedirects(false);
         try{
             if(c.getResponseCode()!=200)throw new IOException();
@@ -105,7 +106,7 @@ public class Main extends Activity {
                 catch(ActivityNotFoundException e){pendingCalendar=null;view.evaluateJavascript("exportDone(2)",null);}
             });
         }
-        @JavascriptInterface public void widget(String raw,String palette){
+        @JavascriptInterface public void widget(String raw,String palette,String mode){
             try{
                 if(raw.length()>150000||palette.length()>100)return;
                 JSONArray groups=new JSONArray(raw), colors=new JSONArray(palette);
@@ -115,7 +116,7 @@ public class Main extends Activity {
                     JSONArray dates=groups.getJSONArray(i);
                     for(int j=0;j<dates.length();j++)java.time.LocalDate.parse(dates.getString(j));
                 }
-                getSharedPreferences("prefs",0).edit().putString("groups",raw).putString("palette",palette).apply();
+                getSharedPreferences("prefs",0).edit().putString("groups",raw).putString("palette",palette).putString("mode",mode).apply();
                 Widget.refresh(Main.this);
             }catch(Exception ignored){}
         }

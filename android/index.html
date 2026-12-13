@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; img-src 'self' file: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; img-src https://tile.openstreetmap.org 'self' file: data:; base-uri 'none'; form-action 'none'">
 <title>SPJI • Goussainville</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f0f5f7;color:#11344a;font:16px/1.45 system-ui}
@@ -115,8 +115,29 @@ body.ag header,body.ag #where,body.ag #advice{display:none}
 #timer .ring{background:conic-gradient(#62deb4 var(--p),#588d8266 0);flex-shrink:0}
 #timer small{font-size:12px}
 #palette input{display:block;width:100%;height:45px}
+body.sub header,body.sub #advice,body.sub #where,body.sub footer{display:none}
+#lookup,#settings>div,#parking{padding:16px;border-radius:20px;background:var(--paper);margin-bottom:14px}
+#lookup h2,#settings h2,#parking h2{margin:0 0 10px;font-size:20px}
+#settings label{border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+#settings input[type=checkbox]{order:2;appearance:none;-webkit-appearance:none;width:46px;height:26px;flex:none;border:0;border-radius:18px;background:radial-gradient(circle at 13px 13px,#fff 9px,transparent 10px),#62817a;margin:0;padding:0}
+#settings input:checked{background:radial-gradient(circle at 33px 13px,#fff 9px,transparent 10px),#00896d}
+#settings input[type=color]{width:72px}
+#national{margin:0 0 12px}
+#fq,#address{background:#f1f8f4;color:#12382d;border-radius:15px}
+#map{position:relative;overflow:hidden;height:238px;background:#d3e2d9;border-radius:16px;margin:12px 0;isolation:isolate}
+#tiles img{position:absolute;width:256px;height:256px;max-width:none}
+#mapTools{position:absolute;top:8px;left:8px}
+#mapTools button{display:block;width:40px;height:40px;padding:0;text-align:center;font-size:20px}
+#credit{position:absolute;bottom:0;right:0;width:auto;background:white;color:#174839;padding:4px;font-size:11px;min-height:0}
+#marker{position:absolute;left:50%;top:50%;width:24px;height:24px;background:#cb473f;transform:translate(-50%,-100%) rotate(-45deg);border-radius:50% 50% 50% 0;border:4px solid white;box-shadow:0 2px 6px #0006}
+#fr button,#matches button{margin-bottom:5px}
+#parity{font-weight:bold;font-size:19px;color:var(--accent)}
+#transition{margin:3px 0 12px}
+#theme{margin-left:8px}
+#gear{width:42px;padding:0;background:none;border:0;font-size:27px;margin-left:auto;text-align:center;color:var(--ink)}
+body.finding #lookup{padding:4px}body.finding #lookup h2,body.finding #map,body.finding #legend{display:none}
 </style>
-<div class="brand"><img src="icon.png" alt=""><div>SPJI CITY<br><span>ASSISTANT</span></div><button aria-label="Choisir le thème" id="theme">◐</button></div><header><svg viewBox="0 0 124 120" aria-hidden="true">
+<div class="brand"><img src="icon.png" alt=""><div>SPJI CITY<br><span>ASSISTANT</span></div><button id="gear" aria-label="Réglages rapides" onclick="page(4)">⚙</button><button aria-label="Choisir le thème" id="theme">◐</button></div><header><svg viewBox="0 0 124 120" aria-hidden="true">
 <path fill="#40bb91" d="M0 105L60 79L124 94V120H0Z"/>
 <path fill="#ffd49a" d="M19 48L47 36V95L19 108Z"/><path fill="#c27751" d="M47 36L64 45V102L47 95Z"/>
 <path fill="#fff3cd" d="M19 48L47 36L64 45L36 57Z"/><path fill="#245461" d="M19 48L31 23L57 12L47 36Z"/>
@@ -126,22 +147,24 @@ body.ag header,body.ag #where,body.ag #advice{display:none}
 <path stroke="#16615d" stroke-width="6" stroke-dasharray="7 6" d="M29 60V98M39 54V94M68 71V109M81 64V101M101 67V99"/>
 </svg><div><small id="date"></small><h1>Goussainville</h1><div id="weather">95190 · Val-d’Oise</div></div></header><div id="advice" role="status"></div>
 <main><button id="where" onclick="page(1)"></button><div id="lookup">
-<button id="endSearch">Fermer</button><label for="address">Mon adresse à Goussainville</label>
+<h2>Mon adresse</h2><section id="national">
+<label for="fq">France entière · outre-mer inclus</label>
+<input id="fq" type="search" autocomplete="off" maxlength="140" placeholder="Numéro, voie, commune ou code postal">
+<small>Suggestions IGN dès 3 caractères. La saisie est transmise à la Géoplateforme.</small>
+<button id="fg" hidden>Rechercher</button><div id="fr" aria-live="polite"></div></section>
+<div id="map" hidden><div id="tiles"></div><div id="marker"></div><div id="mapTools"><button aria-label="Zoom avant" onclick="zoomBy(1)">+</button><button aria-label="Zoom arrière" onclick="zoomBy(-1)">−</button></div><button id="credit" onclick="link(10)">© OpenStreetMap contributors</button></div><small id="legend"></small>
+<button id="endSearch">Fermer</button><label for="address">Goussainville · recherche hors ligne</label>
 <input id="address" type="search" autocomplete="off" placeholder="Numéro et nom de voie">
 <div id="matches"></div>
 <p id="info"></p>
-<details id="national"><summary>Autre commune · France et outre-mer</summary>
-<p>Recherche distincte de votre domicile. Seul le bouton Rechercher transmet la saisie à la Géoplateforme IGN. Aucune sauvegarde.</p>
-<input id="fq" type="search" aria-label="Adresse en France" maxlength="140" placeholder="Voie, code postal ou commune">
-<button id="fg">Rechercher en France</button><div id="fr" aria-live="polite"></div></details>
 <section id="savedHomes"><button id="pin">Enregistrer cette adresse</button><div id="homes"></div></section>
-<canvas id="map"  width="640" height="320" aria-label="Plan local des points BAN et position sélectionnée" hidden></canvas><p id="legend" hidden>Plan BAN · nord en haut · point rouge à l’adresse choisie</p></div>
+</div>
 <section id="home"><div class="heading"><h2>Mes collectes</h2><label for="day">À partir du</label></div>
 <input id="day" type="date" min="2026-01-01" max="2027-12-31">
 <section id="cards" aria-live="polite"></section><p id="sector"></p>
-<div id="parkHome"><h2>Stationnement</h2><img class="street" src="street.png" alt="Schéma indicatif de la rue">
+<div id="parkHome"><h2>Stationnement</h2><div id="parity"></div><div id="transition"></div><img class="street" src="street.png" alt="Schéma indicatif de la rue">
 <div id="timer"><div class="ring" id="parkRing"><b id="parkDays"></b></div><div><small id="parkLabel"></small><strong id="parkTime"></strong><small id="parkTarget"></small></div></div>
-<p id="parkNote"></p><button onclick="page(3)">Vérifier la signalisation ›</button></div>
+<p id="parkNote"></p><button onclick="page(3)">Voir la règle et ses sources ›</button></div>
 </section>
 <section id="calendar" hidden><h2>Calendrier des collectes et du parking</h2>
 <input hidden type="month" id="month" min="2026-01" max="2027-12">
@@ -151,26 +174,25 @@ body.ag header,body.ag #where,body.ag #advice{display:none}
 <button id="export">Exporter les collectes en .ics</button><p id="exportState" role="status"></p></section>
 <section id="parking" hidden><h2>Stationnement · Goussainville</h2>
 <img class="street" src="street.png" alt="Schéma de rue sans côté autorisé confirmé">
-<p id="parkAddr"></p><label for="sign">Signalisation observée sur ce tronçon</label>
-<select id="sign"><option value="">Non vérifiée</option><option value="alternate">Alternance municipale confirmée</option><option value="ban">Interdiction ou place réservée</option><option value="fixed">Côté fixe ou marquage spécifique</option><option value="works">Travaux ou arrêté temporaire</option></select>
-<div id="rule" role="status"></div><p>Aucune autorisation déduite. Les panneaux et arrêtés priment. La mairie ne précise pas ici l’heure de bascule.</p>
+<p id="parkAddr"></p><div id="rule" role="status"></div><p>Aucune autorisation déduite. Les panneaux et arrêtés priment. La mairie ne précise pas ici l’heure de bascule.</p>
 <button onclick="link(0)">Règlement municipal ↗</button><button onclick="link(1)">Arrêtés de voirie ↗</button></section>
-<section id="settings" hidden><h2>Mes préférences</h2><p>SPJI City Assistant · 4.17.0</p>
+<section id="settings" hidden><h2>Réglages</h2><div><h2>Apparence</h2><button onclick="$('theme').click()">Mode clair / sombre</button><label><input type="checkbox" id="large">Texte agrandi</label></div>
+<div><h2>Notifications et météo</h2>
 <label><input type="checkbox" id="notify"> Rappel végétaux la veille vers 19 h</label>
 <button onclick="if(native)native.testNotification()">Tester les notifications</button><p>Selon autorisation Android et économie de batterie. Aucun rappel sur un secteur estimé.</p>
-<label><input type="checkbox" id="large"> Texte agrandi</label>
+
 <label><input type="checkbox" id="wx"> Météo communale · MET Norway</label>
 <p>Prévision locale CC BY 4.0 · coordonnées de la commune uniquement. Une connexion transmet votre adresse IP au fournisseur.</p>
-<h2>Couleur des couvercles</h2><div id="palette"></div>
+</div><div><h2>Couleurs de mes bacs</h2><small>Choisissez chaque couvercle</small><div id="palette"></div>
 <p>Gris et jaune selon le Sigidurs. Bleu pour les végétaux selon le propriétaire SPJI. Le Sigidurs indique le vert dans ses consignes générales.</p>
-<p>Les favoris restent sur cet appareil. L’export contient les dates et types de collecte, sans adresse. Les événements de secteur sont indicatifs.</p><button id="reset">Effacer mes données locales</button></section>
+</div><div><h2>Aide et confidentialité</h2><small>SPJI City Assistant · 4.18.0</small><p>Les favoris restent sur cet appareil. L’export contient les dates et types de collecte, sans adresse. Les événements de secteur sont indicatifs.</p><button id="reset">Effacer mes données locales</button></div></section>
 <footer><div id="sync"></div>Estimations par secteur à vérifier sur la carte du Sigidurs. Les reports exceptionnels peuvent modifier les jours habituels.
 <details><summary>Sources et confidentialité</summary>
-<p>Adresses de la Base Adresse Nationale (Licence Ouverte 2.0). Recherche hors ligne. L’adresse choisie reste sur cet appareil. Les réglages permettent de supprimer les données. Le contrôle automatique des calendriers contacte GitHub avec le code de la commune. Le service peut recevoir votre IP. Les sources externes s’ouvrent dans le navigateur.</p>
+<p>Adresses de la Base Adresse Nationale (Licence Ouverte 2.0). La recherche locale fonctionne hors ligne. La carte transmet à OpenStreetMap les tuiles de la zone affichée et votre IP. L’adresse choisie reste sur cet appareil. Les réglages permettent de supprimer les données. Le contrôle automatique des calendriers contacte GitHub avec le code de la commune. Le service peut recevoir votre IP. Les sources externes s’ouvrent dans le navigateur.</p>
 <button onclick="link(2)">Sigidurs 2026 ↗</button><button onclick="link(3)">Sigidurs 2027 ↗</button></details></footer>
 </main><nav aria-label="Navigation">
 <button onclick="page(0)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg>Accueil</button><button onclick="page(1)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 22S4 14 4 9A8 8 0 1 1 20 9Q20 14 12 22ZM15 9A3 3 0 1 1 9 9A3 3 0 1 1 15 9"/></svg>Adresse</button><button onclick="page(2)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21M8 15H9M14 15H15"/></svg>Agenda</button><button onclick="page(3)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M10 18V7H14A3 3 0 0 1 14 13H10"/></svg>Parking</button><button onclick="page(4)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7H8M13 7H21M3 17H13M18 17H21M13 7A2.5 2.5 0 1 1 8 7A2.5 2.5 0 1 1 13 7M18 17A2.5 2.5 0 1 1 13 17A2.5 2.5 0 1 1 18 17"/></svg>Réglages</button></nav>
-<script src="data.js"></script>
+<script src="streets.js"></script><script src="data.js"></script>
 <script>
 const $=id=>document.getElementById(id)
 document.body.classList.toggle('dark',localStorage.theme!=='light')
@@ -292,7 +314,12 @@ function forecast(t,r,w){
 }
 setInterval(()=>{if($('wx').checked)weather()},3600000)
 let requestId=0
-$('fq').oninput=()=>{requestId++;$('fr').textContent=''}
+let debounce
+$('fq').oninput=()=>{
+ clearTimeout(debounce);requestId++;$('fr').textContent=''
+ if($('fq').value.trim().length>=3)debounce=setTimeout(()=>$('fg').click(),400)
+}
+$('fq').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(debounce);$('fg').click()}}
 $('fg').onclick=()=>{
  const q=$('fq').value.trim()
  if(q.length<3){$('fr').textContent='Saisissez au moins trois caractères.';return}
@@ -367,7 +394,12 @@ function franceResults(id,rows){
   const btn=document.createElement('button')
   btn.textContent=label+' · '+context
   btn.onclick=()=>{
-   box.textContent=btn.textContent
+   $('fq').value=label;$('fq').blur();box.textContent=''
+   if(xy)showMap(xy,label)
+   if(code==='95280'&&number&&street){
+    const hits=city.addresses.filter(r=>normalize(r[0])===normalize(number+' '+street))
+    if(hits.length===1){choose(hits[0]);page(1);return}
+   }
    const info=document.createElement('p');box.appendChild(info)
    if(code==='95280'){info.textContent='Utilisez la recherche locale ci-dessus pour activer les collectes.';return}
    info.textContent='Calendrier non intégré. Stationnement non vérifié. Consultez la mairie et les panneaux. Le tableau de bord reste sur Goussainville.'
@@ -389,24 +421,66 @@ function weather(){
  $('weather').textContent=$('wx').checked?'Météo indisponible · MET Norway':'95190 · Val-d’Oise'
  if(native&&$('wx').checked)native.weather()
 }
+let point=null,zoom=16,caption=''
+function showMap(xy,label){
+ if(!xy||!xy.every(Number.isFinite)||Math.abs(xy[0])>180||Math.abs(xy[1])>85)return
+ point=xy;caption=label;zoom=16;drawMap()
+}
+function zoomBy(n){zoom=Math.max(10,Math.min(19,zoom+n));drawMap()}
+function drawMap(){
+ if(!point||$('lookup').hidden)return
+ const area=$('map'),layer=$('tiles');area.hidden=false;layer.textContent=''
+ $('legend').hidden=false;$('legend').textContent=caption+' · OpenStreetMap'
+ const count=2**zoom,x=(point[0]+180)/360*count,y=(1-Math.asinh(Math.tan(point[1]*Math.PI/180))/Math.PI)/2*count
+ const left=x-area.clientWidth/512,top=y-area.clientHeight/512
+ for(let i=Math.floor(left);i<left+area.clientWidth/256;i++)for(let j=Math.floor(top);j<top+area.clientHeight/256;j++){
+  const tile=new Image()
+  tile.style.left=Math.round((i-left)*256)+'px';tile.style.top=Math.round((j-top)*256)+'px'
+  tile.onerror=()=>{if(tile.isConnected)$('legend').textContent=caption+' · Carte incomplète, réessayez en ligne.'}
+  tile.src='https://tile.openstreetmap.org/'+zoom+'/'+i+'/'+j+'.png'
+  layer.appendChild(tile)
+ }
+}
+window.addEventListener('resize',()=>{if(!$('map').hidden)drawMap()})
 function map(){
- $('map').hidden=$('legend').hidden=!selected
- if(!selected)return
- const ctx=$('map').getContext('2d')
- ctx.clearRect(0,0,640,320)
- ctx.fillStyle='#287264'
- for(const r of city.addresses)ctx.fillRect(320+(r[4]-selected[4])*36500,160-(r[5]-selected[5])*55600,4,4)
- ctx.beginPath();ctx.arc(320,160,12,0,7);ctx.fillStyle='#c13442';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=4;ctx.stroke()
+ if($('lookup').hidden)return
+ if(selected)showMap(selected.slice(4),selected[0])
+ else if(!point)$('map').hidden=true
 }
 function flows(row){
  return row?[city.weekly[row[1]],city.weekly[row[2]],city.green,city.bulky[row[3]]]:[null,null,city.green]
 }
 function updateWidget(){
  if(!native)return
- native.widget(JSON.stringify(flows(selected).map(a=>a||[])),JSON.stringify(colors))
+ native.widget(JSON.stringify(flows(selected).map(a=>a||[])),JSON.stringify(colors),signMode())
 }
-let focusDay=today(),observed='',observedAt=''
-function signMode(){return selected&&observedAt===selected[0]+'|'+today()?observed:''}
+let focusDay=today()
+function streetWarning(row){
+ if(!row)return ''
+ const name=normalize(row[0]).replace(/^\d+ +(bis |ter |quater )?/,'')
+ const [x,y]=row.slice(4)
+ let warning=''
+ for(const [id,street,pts,tags] of roads){
+  if(normalize(street)!==name)continue
+  for(let i=1;i<pts.length;i++){
+   const a=(pts[i-1][0]-x)*73000,b=(pts[i-1][1]-y)*111000
+   const u=(pts[i][0]-x)*73000-a,v=(pts[i][1]-y)*111000-b
+   const t=Math.max(0,Math.min(1,-(a*u+b*v)/(u*u+v*v||1)))
+   if(Math.hypot(a+t*u,b+t*v)>32)continue
+   const values=Object.values(tags)
+   if(values.includes('no_stopping'))return 'Arrêt interdit sur un côté et zone à disque signalés à proximité.'
+   if(values.includes('disc'))warning='Stationnement à disque signalé à proximité.'
+   else if(!warning)warning='Emplacements aménagés signalés à proximité.'
+  }
+ }
+ return warning
+}
+function signMode(){return streetWarning(selected)?'specific':''}
+function sides(d,seconds){
+ const now=new Date(d+'T00:00Z'),n=now.getUTCDate(),change=n===15||new Date(+now+86400000).getUTCDate()===1
+ const odd=(n<=15)!==(change&&seconds>=75600)
+ return [change&&seconds>=73800&&seconds<75600?'Changement en cours':odd?'Côté impair · 1, 3, 5…':'Côté pair · 2, 4, 6…',odd?'Impair → pair':'Pair → impair',odd?'odd':'even']
+}
 function parisSeconds(){
  const [h,m,s]=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date()).split(':').map(Number)
  return h*3600+m*60+s
@@ -415,7 +489,12 @@ function countdown(){
  const mode=signMode(),d=new Date(today()+'T00:00Z'),start=+d,seconds=parisSeconds()
  const blocked=mode&&mode!=='alternate'
  $('parkLabel').textContent=blocked?'ALTERNANCE ÉCARTÉE':mode?'CHANGEMENT INDICATIF':'REPÈRE COMMUNAL'
- $('parkNote').textContent=blocked?'Respectez la restriction signalée.':mode?'Alternance déclarée · horaire général sous réserve des arrêtés.':'Si alternance applicable uniquement. Rue non vérifiée.'
+ const [side,transition,art]=sides(today(),seconds)
+ $('parity').textContent=blocked?'Régime particulier possible':side
+ $('transition').textContent=blocked?'OpenStreetMap · tronçon proche':'Prochain changement · '+transition
+ $('parkNote').textContent=blocked?streetWarning(selected):'Règle générale de Goussainville, sauf disposition locale. Les panneaux et arrêtés priment.'
+ const src=blocked?'street.png':'street_'+art+'.png'
+ document.querySelectorAll('.street').forEach(img=>{if(img.getAttribute('src')!==src)img.src=src})
  if(blocked){$('parkTime').textContent='Voir le panneau';$('parkDays').textContent='—';$('parkTarget').textContent='';$('parkRing').style.setProperty('--p','0%');return}
  for(let i=0;i<18;i++){
   const n=d.getUTCDate(),end=new Date(+d+86400000).getUTCDate()===1
@@ -433,7 +512,7 @@ function countdown(){
   d.setUTCDate(n+1)
  }
 }
-setInterval(countdown,1000)
+setInterval(()=>{countdown();if(!$('parking').hidden)parking(today())},1000)
 function goMonth(m){
  if(m<'2026-01'||m>city.validUntil.slice(0,7))return
  $('month').value=m;focusDay=m===today().slice(0,7)?today():m+'-01';agenda()
@@ -505,23 +584,16 @@ $('export').onclick=()=>{
 function exportDone(result){
  $('exportState').textContent=['Export annulé.','Calendrier enregistré.','Impossible d’enregistrer le calendrier.'][result]
 }
-$('sign').onchange=()=>{observed=$('sign').value;observedAt=selected[0]+'|'+today();parking(today());countdown()}
 function parking(d){
- $('parkAddr').textContent=selected?selected[0]+' · rue non vérifiée par la mairie dans l’application':'Sélectionnez une adresse à Goussainville.'
- $('sign').disabled=!selected
- const sign=$('sign').value
- if(!selected||sign!=='alternate'){
-  $('rule').textContent=!selected?'':({ban:'Attention · Ne stationnez pas sur cette place sans droit spécifique.',fixed:'Suivez le côté indiqué sur place. Alternance écartée.',works:'Vérifiez les dates et le périmètre de l’arrêté temporaire.'})[sign]||'Rue et côté non vérifiés. Aucun calcul de quinzaine.'
-  return
- }
- const number=Number((selected[0].match(/^\d+/)||[])[0])
-
+ $('parkAddr').textContent=selected?selected[0]:'Goussainville'
+ if(signMode()){$('rule').textContent=streetWarning(selected)+' Source cartographique · © OpenStreetMap contributors. Aucun côté déduit.';return}
+ const [side,transition]=sides(d,d===today()?parisSeconds():0)
  const date=new Date(d+'T12:00Z'),n=date.getUTCDate(),odd=n<=15
  date.setUTCDate(odd?16:1)
  if(!odd)date.setUTCMonth(date.getUTCMonth()+1)
  const count=Math.round((date-new Date(d+'T12:00Z'))/86400000)
- $('rule').innerHTML='<article><div class="ring" style="--c:#00765c;--p:'+count*6+'%"><b>J−'+count+'</b></div><div>Selon le panneau déclaré<br><b>'+(odd?'Impair → pair':'Pair → impair')+'</b><br>Quinzaine du '+date.toLocaleDateString('fr-FR',{timeZone:'UTC'})+'</div></article>'
- if(number){const p=document.createElement('p');p.textContent=(number%2===1)===odd?'Le numéro correspond à la quinzaine. Vérifiez le côté réel du véhicule.':'Attention · Le côté du numéro sélectionné ne correspond pas à cette quinzaine.';$('rule').appendChild(p)}
+ $('rule').innerHTML='<article><div><small>Règle communale · sauf exceptions</small><strong>'+side+'</strong><br>Prochain changement · '+transition+'<small>Quinzaine du '+date.toLocaleDateString('fr-FR',{timeZone:'UTC'})+'</small></div></article>'
+ $('rule').append('Du 1ᵉʳ au 15, numéros impairs (1, 3, 5). Du 16 à la fin du mois, numéros pairs (2, 4, 6).')
 }
 function savedRows(){
  let list=[]
@@ -554,14 +626,14 @@ $('pin').onclick=()=>{
  showHomes()
 }
 function page(n){
- document.body.classList.toggle('ag',n===2);countdown()
+ document.body.classList.toggle('sub',n!==0);document.body.classList.toggle('ag',n===2);countdown()
  finishSearch()
  if(n===0&&!selected){showHomes()}
  ['home','lookup','calendar','parking','settings'].forEach((id,i)=>$(id).hidden=n!==i&&!(i===1&&n===0&&!selected))
  document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-current',String(i===n)))
  if(n===1){map();showHomes()}
  if(n===2)agenda()
- if(n===3){$('sign').value=signMode();parking(today())}
+ if(n===3)parking(today())
  window.scrollTo(0,0)
 }
 function status(){
@@ -595,7 +667,7 @@ for(const id of ['large','notify','wx']){
  }
 }
 document.body.classList.toggle('large',$('large').checked)
-$('reset').onclick=()=>{if(!confirm('Supprimer vos adresses, vos rappels et vos préférences ?'))return;localStorage.clear();if(native)native.widget('[[],[],[],[]]',JSON.stringify(bundled.colors));if(native)native.schedule('[]','#236dd2',false);location.reload()}
+$('reset').onclick=()=>{if(!confirm('Supprimer vos adresses, vos rappels et vos préférences ?'))return;localStorage.clear();if(native)native.widget('[[],[],[],[]]',JSON.stringify(bundled.colors),'');if(native)native.schedule('[]','#236dd2',false);location.reload()}
 $('month').value=today().slice(0,7);$('month').onchange=agenda
 function clock(){$('date').textContent=new Date().toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'})}
 clock();setInterval(clock,30000)

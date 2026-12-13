@@ -6,13 +6,14 @@ from playwright.sync_api import sync_playwright
 
 with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     with zipfile.ZipFile('SPJI.apk') as apk:
-        for name in ['assets/index.html','assets/data.js','assets/street.png','assets/icon.png']:
+        for name in ['assets/streets.js','assets/street_even.png','assets/street_odd.png','assets/index.html','assets/data.js','assets/street.png','assets/icon.png']:
             apk.extract(name,folder)
     browser = pw.chromium.launch(executable_path='/usr/bin/chromium')
     p = browser.new_page(viewport=dict(width=360,height=800))
     errors = []
     p.on('pageerror', lambda e: errors.append(e.stack))
     p.route("https://app.test/**", lambda route: route.fulfill(path=Path(folder)/"assets"/route.request.url.split("/")[-1]))
+    p.route('https://tile.openstreetmap.org/**',lambda r:r.abort())
     p.goto("https://app.test/index.html")
     assert p.locator('#cards article').count()==1
     row=p.evaluate("city.addresses.find(a=>a[0].toLowerCase()==='3 bis rue louis blanc')")
@@ -31,11 +32,11 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     p.evaluate('page(2)')
     assert p.locator('#monthgrid span').count()>=35
     p.evaluate("page(3)")
-    assert 'non vérifiés' in p.inner_text('#rule')
-    p.select_option('#sign','ban')
-    assert 'Ne stationnez' in p.inner_text('#rule')
-    p.select_option('#sign','alternate')
-    assert 'ne correspond pas' in p.evaluate("parking('2027-01-16');document.querySelector('#rule').innerText")
+    assert not p.locator('#sign').count()
+    assert 'Pair → impair' in p.evaluate("parking('2027-01-16');document.querySelector('#rule').innerText")
+    assert 'Impair → pair' in p.evaluate("parking('2027-01-15');document.querySelector('#rule').innerText")
+    assert 'pair · 2' in p.evaluate("sides('2028-02-29',36000)[0]")
+    assert 'impair · 1' in p.evaluate("sides('2028-02-29',75600)[0]")
     assert '01/03/2028' in p.evaluate("parking('2028-02-29');document.querySelector('#rule').innerText")
     p.evaluate('page(1)')
     p.fill('#address','xyzxyzxyz')
@@ -126,8 +127,25 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     assert p.evaluate("colors[0]==='#bb3399'")
     assert p.is_visible('#parkRing') and ':' in p.inner_text('#parkTime')
     p.evaluate('page(3)')
-    p.select_option('#sign','fixed')
+    print('Points BAN avec avertissement OSM',p.evaluate('city.addresses.filter(streetWarning).length'))
+    assert p.evaluate("city.addresses.some(streetWarning)")
+    p.evaluate("choose(city.addresses.find(streetWarning))")
     p.evaluate('page(0)')
     assert 'Voir le panneau' in p.inner_text('#parkTime')
     assert not errors,errors
     print('OK 320 px, mois, voiture, détails, couleur persistante et inhibition du compteur')
+
+    p.evaluate("page(1)")
+    assert p.locator('#tiles img').count()>0
+    p.click('[aria-label="Zoom avant"]')
+    assert '/17/' in p.locator('#tiles img').first.get_attribute('src')
+    p.add_init_script('''window.SPJI={widget(){},schedule(){},sync(){},weather(){},localData(){},searchFrance(q,id){window.calls=(window.calls||0)+1;franceResults(id,[[q,'97411','La Réunion','',null,[55.44,-20.91]]])}}''')
+    p.reload()
+    p.evaluate('page(1)')
+    p.fill('#fq','Saint')
+    p.fill('#fq','Saint-Denis 97400')
+    p.locator('#fr button').first.click(timeout=5000)
+    assert p.evaluate('window.calls===1&&point[0]===55.44')
+    assert 'CINOR' in p.inner_text('#fr')
+    assert not errors,errors
+    print('OK zoom, autocomplétion simulée, sélection 974 et coordonnées')

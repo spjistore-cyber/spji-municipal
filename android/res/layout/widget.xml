@@ -1,4 +1,5 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/panel" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="6dp" android:orientation="vertical" android:gravity="center" android:background="#005946">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/panel" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="4dp" android:orientation="vertical" android:gravity="center" android:background="#092e28">
+<TextView android:id="@+id/label" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#91dfbd" android:textSize="12sp" android:gravity="center" android:text="SPJI CITY  ·  ASSISTANT"/>
 <ImageView android:id="@+id/counter" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter"/>
-<TextView android:id="@+id/label" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#ffffff" android:textSize="13sp" android:gravity="center" android:text="SPJI • Collectes"/>
+<ImageView android:id="@+id/parktime" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter"/>
 </LinearLayout>

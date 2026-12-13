@@ -14,30 +14,22 @@ public class Widget extends AppWidgetProvider {
         AppWidgetManager mgr=AppWidgetManager.getInstance(c);
         new Widget().onUpdate(c,mgr,mgr.getAppWidgetIds(new ComponentName(c,Widget.class)));
     }
-    static Bitmap ring(long days,int color){
-        Bitmap b=Bitmap.createBitmap(220,150,Bitmap.Config.ARGB_8888);
-        Canvas canvas=new Canvas(b);
+    static Bitmap meter(long days,int color,String title,String detail,String note){
+        Bitmap b=Bitmap.createBitmap(640,190,Bitmap.Config.ARGB_8888);
+        Canvas c=new Canvas(b);
         Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setColor(Color.WHITE);
-        canvas.drawCircle(80,75,73,p);
-        p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(12);
-        p.setColor(color);
-        canvas.drawArc(16,11,144,139,-90,Math.max(32,360-days*10),false,p);
-        p.setStyle(Paint.Style.FILL);
-        p.setColor(0xff173847);
-        p.setTextAlign(Paint.Align.CENTER);
-        p.setTextSize(34);
-        p.setFakeBoldText(true);
-        canvas.drawText(days==0?"Jour J":"J−"+days,80,87,p);
-        p.setColor(0xffdae5e4);
-        canvas.drawRoundRect(165,53,211,113,6,6,p);
-        p.setColor(0xff889a9d);
-        canvas.drawRect(199,53,211,110,p);
-        p.setColor(color);
-        canvas.drawRoundRect(160,42,216,57,4,4,p);
-        p.setColor(Color.BLACK);
-        canvas.drawCircle(200,114,7,p);
+        p.setColor(0xff174b40);c.drawRoundRect(0,4,640,186,26,26,p);
+        p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(12);
+        p.setColor(0xff41665e);c.drawCircle(92,95,70,p);
+        p.setColor(color);p.setStrokeCap(Paint.Cap.ROUND);
+        if(days>=0)c.drawArc(22,25,162,165,-90,Math.max(28,360-days*19),false,p);
+        p.setStyle(Paint.Style.FILL);p.setTextAlign(Paint.Align.CENTER);
+        p.setTypeface(Typeface.DEFAULT_BOLD);p.setColor(Color.WHITE);p.setTextSize(37);
+        c.drawText(days<0?"—":days==0?"Jour J":"J−"+days,92,107,p);
+        p.setTextAlign(Paint.Align.LEFT);p.setTextSize(26);p.setColor(0xff91dfbd);
+        c.drawText(title,190,50,p);p.setTextSize(34);p.setColor(Color.WHITE);
+        c.drawText(detail,190,99,p);p.setTextSize(25);p.setTypeface(Typeface.DEFAULT);
+        c.drawText(note,190,146,p);
         return b;
     }
     public void onUpdate(Context c,AppWidgetManager mgr,int[] ids){
@@ -66,10 +58,20 @@ public class Widget extends AppWidgetProvider {
             if(next!=null){
                 long n=next.toEpochDay()-today.toEpochDay();
                 label=LABELS[kind]+" · "+next.format(DateTimeFormatter.ofPattern("dd/MM"))+(kind==2?"":"\nEstimation");
-                v.setImageViewBitmap(R.id.counter,ring(n,color));
+                v.setImageViewBitmap(R.id.counter,meter(n,color,"COLLECTE",LABELS[kind],next.format(DateTimeFormatter.ofPattern("dd/MM"))+(kind==2?"":" · Estimation")));
                 v.setContentDescription(R.id.counter,n==0?"Aujourd’hui":"Dans "+n+" jours");
             }else v.setImageViewResource(R.id.counter,R.drawable.spji);
-            v.setTextViewText(R.id.label,label);
+            boolean special="specific".equals(prefs.getString("mode",""));
+            int day=today.getDayOfMonth();
+            int left=(day<=15?15:today.lengthOfMonth())-day;
+            int minutes=LocalTime.now(Reminders.ZONE).toSecondOfDay()/60;
+            boolean changing=left==0&&minutes>=1230&&minutes<1260;
+            boolean after=left==0&&minutes>=1260;
+            boolean odd=(day<=15)!=after;
+            if(after)left=day==15?today.lengthOfMonth()-15:15;
+            String side=special?"Règle particulière":changing?"Changement en cours":odd?"Impair · 1, 3, 5":"Pair · 2, 4, 6";
+            v.setImageViewBitmap(R.id.parktime,meter(special?-1:left,0xff85e4be,"PARKING · GOUSSAINVILLE",side,special?"Voir la zone dans SPJI":(odd?"Impair → pair":"Pair → impair")+" · Sauf exception"));
+            v.setContentDescription(R.id.parktime,side);
             v.setOnClickPendingIntent(R.id.panel,Reminders.open(c));
             mgr.updateAppWidget(id,v);
         }
