@@ -12,6 +12,7 @@ printf 'let city=' > "$D/assets/data.js"
 cat "$D/assets/95280.json" >> "$D/assets/data.js"
 mv "$D/assets/95280.json" "$D/"
 cp index.html "$D/assets/"
+cp brand/*.png "$D/assets/"
 mkdir -p "$D/base/manifest" "$D/base/dex"
 "$BT/aapt2" compile --dir res -o "$D/res.zip"
 link_resources(){

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; img-src 'self' file: data:; base-uri 'none'; form-action 'none'">
 <title>SPJI • Goussainville</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f0f5f7;color:#11344a;font:16px/1.45 system-ui}
@@ -45,8 +45,53 @@ body.finding #lookup{display:block}
 body.finding #endSearch{display:inline;width:auto;float:right;min-height:32px;padding:4px;font-size:14px}
 #address{min-height:48px}
 button:focus-visible,input:focus-visible{outline:3px solid #028c78}
+body{--paper:#fff;--bg:#edf4f1;--ink:#143b33;--muted:#45665d;--accent:#075b48;--line:#cfe2da;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
+body.dark{--paper:#203d36;--bg:#102b26;--ink:#f2faf6;--muted:#c0d8cf;--accent:#91dfbd;--line:#3d6155;color-scheme:dark}
+body.finding .brand,body.finding #where{display:none}
+.brand,header,main{max-width:560px;margin:auto}
+.brand{display:flex;align-items:center;font-size:17px;font-weight:850;letter-spacing:.5px;padding:7px 15px;color:var(--accent)}
+.brand img{width:37px;height:37px;border-radius:12px;margin-right:10px}
+.brand span{margin-left:5px;font-weight:650;letter-spacing:0}
+#theme{margin-left:auto;width:44px;background:transparent;border:0;text-align:center;font-size:24px;padding:0;color:var(--accent)}
+header{width:calc(100% - 28px);background:#075b48;border-radius:19px;padding:15px 17px}
+header svg{width:32%;max-height:100%;opacity:1}header h1{font-size:23px;margin:3px 0}
+#date{letter-spacing:.3px;font-size:13px;font-weight:600;color:#b9e8d8}
+#weather{font-size:13px;color:#edfff8;max-width:70%}
+main{padding:10px 14px 20px}
+input,button,select,article,nav,#monthgrid span,.ring b{background:var(--paper);color:var(--ink);border-color:var(--line)}
+input,button,select{border-radius:13px}
+#where{font-size:15px;color:var(--accent);font-weight:750;border:none;background:transparent;margin:0;padding:6px;min-height:40px}
+p,footer,article small{color:var(--muted)}
+h2{font-size:17px;line-height:1.24}
+.heading{display:flex;align-items:center;min-height:44px}
+.heading h2{flex:1}
+.heading label{color:var(--muted);padding-right:8px}
+#home{display:grid;grid-template-columns:1fr auto;align-items:center}
+#day{width:126px;padding:6px 4px;min-height:44px;font-size:13px;margin:0}
+#cards,#sector,.mini{grid-column:1/-1}
+article{border-radius:18px;border:1px solid var(--line);padding:14px 12px;box-shadow:0 3px 8px #063b2610}
+#cards article:first-child{border-top:4px solid #087f65}
+#cards article span{font-size:14px}
+article div:nth-child(2){min-width:0;overflow-wrap:anywhere}
+article svg{margin-left:6px}
+.ring{width:68px;height:68px;margin-right:12px}
+.ring b{width:56px;height:56px;color:var(--ink)}
+#sector{margin-top:0}
+.mini{display:flex;align-items:center;font-weight:700}
+.mini b{margin-left:auto;font-size:23px}
+.mini img{width:27%;border-radius:8px;margin-right:12px}
+.mini small{font-weight:400;color:var(--muted)}
+.street{width:100%;border-radius:16px;margin-top:12px}
+nav{padding:6px 4px;border-top:1px solid var(--line)}
+nav button{font-size:12px;font-weight:600;padding:7px 0;color:var(--accent);border-radius:14px}
+nav button svg{display:block;margin:0 auto 4px}
+nav button[aria-current=true],#pin,#export{background:#076c55;color:white}
+#lookup,#calendar,#settings,#parking{padding-top:7px}
+#settings label{padding:10px 0;font-size:15px}
+footer{line-height:1.6}
+@media(max-width:360px){.heading label{display:none}.ring{width:55px;height:55px;margin-right:9px}.ring b{width:45px;height:45px;font-size:14px}article svg{width:33px}h2{font-size:15px}nav button{font-size:11px}}
 </style>
-<header><svg viewBox="0 0 124 120" aria-hidden="true">
+<div class="brand"><img src="icon.png" alt="">SPJI <span>City Assistant</span><button aria-label="Choisir le thème" id="theme">◐</button></div><header><svg viewBox="0 0 124 120" aria-hidden="true">
 <path fill="#40bb91" d="M0 105L60 79L124 94V120H0Z"/>
 <path fill="#ffd49a" d="M19 48L47 36V95L19 108Z"/><path fill="#c27751" d="M47 36L64 45V102L47 95Z"/>
 <path fill="#fff3cd" d="M19 48L47 36L64 45L36 57Z"/><path fill="#245461" d="M19 48L31 23L57 12L47 36Z"/>
@@ -54,24 +99,25 @@ button:focus-visible,input:focus-visible{outline:3px solid #028c78}
 <path fill="#fff" d="M58 67L91 51V100L58 115Z"/><path fill="#b5d7d1" d="M91 51L117 65V114L91 100Z"/>
 <path fill="#e3805f" d="M58 67L74 43L105 29L91 51Z"/><path fill="#b85d45" d="M91 51L105 29L117 65Z"/>
 <path stroke="#16615d" stroke-width="6" stroke-dasharray="7 6" d="M29 60V98M39 54V94M68 71V109M81 64V101M101 67V99"/>
-</svg><div><small>SPJI CITY ASSISTANT</small><h1>Goussainville</h1><div id="date"></div><div id="weather">95190 · Val-d’Oise</div></div></header>
-<main><div id="where"></div><div id="lookup">
+</svg><div><small id="date"></small><h1>Goussainville</h1><div id="weather">95190 · Val-d’Oise</div></div></header>
+<main><button id="where" onclick="page(1)"></button><div id="lookup">
 <button id="endSearch">Fermer</button><label for="address">Mon adresse</label>
 <input id="address" type="search" autocomplete="off" placeholder="Numéro et nom de voie">
 <div id="matches"></div>
 <p id="info"></p>
 <section id="savedHomes"><button id="pin">Enregistrer cette adresse</button><div id="homes"></div></section>
 <canvas id="map"  width="640" height="320" aria-label="Plan local des points BAN et position sélectionnée" hidden></canvas><p id="legend" hidden>Plan BAN · nord en haut · point rouge à l’adresse choisie</p></div>
-<section id="home"><p id="sector"></p><label for="day">Prochaines collectes à partir du</label>
+<section id="home"><div class="heading"><h2>Mes collectes</h2><label for="day">À partir du</label></div>
 <input id="day" type="date" min="2026-01-01" max="2027-12-31">
-<section id="cards" aria-live="polite"></section>
+<section id="cards" aria-live="polite"></section><p id="sector"></p>
+<button class="mini" onclick="page(3)"><img src="street.png" alt=""><span>Stationnement<small>Consulter les quinzaines</small></span><b>›</b></button>
 </section>
 <section id="calendar" hidden><h2>Mon calendrier</h2><input aria-label="Mois" type="month" id="month" min="2026-01" max="2027-12"><button id="export">Exporter ce mois en .ics</button><p id="exportState" role="status"></p><div id="monthgrid"></div><div id="events"></div></section>
 <section id="parking" hidden><h2>Stationnement · Goussainville</h2>
-<svg viewBox="0 0 300 94" role="img" aria-label="Exemple de numérotation des deux côtés d’une rue"><rect width="300" height="94" rx="14" fill="#35525b"/><path stroke="white" stroke-dasharray="15 8" d="M0 47H300"/><g fill="white" text-anchor="middle" font-size="15"><text x="150" y="29">Impair · 1 · 3 · 5 · 7</text><text x="150" y="77">Pair · 2 · 4 · 6 · 8</text></g></svg>
+<img class="street" src="street.png" alt="Schéma de rue sans côté autorisé confirmé">
 <div id="rule"></div><p>Rue non vérifiée. Aucune autorisation déduite. Les panneaux et arrêtés priment. La mairie ne précise pas ici l’heure de bascule.</p>
 <button onclick="link(0)">Règlement municipal ↗</button><button onclick="link(1)">Arrêtés de voirie ↗</button></section>
-<section id="settings" hidden><h2>Mes préférences</h2>
+<section id="settings" hidden><h2>Mes préférences</h2><p>SPJI City Assistant · 4.15.2</p>
 <label><input type="checkbox" id="notify"> Rappel végétaux la veille vers 19 h</label>
 <button onclick="if(native)native.testNotification()">Tester les notifications</button><p>Selon autorisation Android et économie de batterie. Aucun rappel sur un secteur estimé.</p>
 <label><input type="checkbox" id="large"> Texte agrandi</label>
@@ -85,15 +131,35 @@ button:focus-visible,input:focus-visible{outline:3px solid #028c78}
 <p>Adresses de la Base Adresse Nationale (Licence Ouverte 2.0). Recherche hors ligne. L’adresse choisie reste sur cet appareil. Les réglages permettent de supprimer les données. Le contrôle automatique des calendriers contacte GitHub avec le code de la commune. Le service peut recevoir votre IP. Les sources externes s’ouvrent dans le navigateur.</p>
 <button onclick="link(2)">Sigidurs 2026 ↗</button><button onclick="link(3)">Sigidurs 2027 ↗</button></details></footer>
 </main><nav aria-label="Navigation">
-<button onclick="page(0)"><i>⌂</i>Accueil</button><button onclick="page(1)"><i>⌖</i>Adresse</button><button onclick="page(2)"><i>▦</i>Agenda</button><button onclick="page(3)"><i>Ⓟ</i>Parking</button><button onclick="page(4)"><i>⚙</i>Réglages</button></nav>
+<button onclick="page(0)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg>Accueil</button><button onclick="page(1)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 22S4 14 4 9A8 8 0 1 1 20 9Q20 14 12 22ZM15 9A3 3 0 1 1 9 9A3 3 0 1 1 15 9"/></svg>Adresse</button><button onclick="page(2)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21M8 15H9M14 15H15"/></svg>Agenda</button><button onclick="page(3)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M10 18V7H14A3 3 0 0 1 14 13H10"/></svg>Parking</button><button onclick="page(4)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7H8M13 7H21M3 17H13M18 17H21M13 7A2.5 2.5 0 1 1 8 7A2.5 2.5 0 1 1 13 7M18 17A2.5 2.5 0 1 1 13 17A2.5 2.5 0 1 1 18 17"/></svg>Réglages</button></nav>
 <script src="data.js"></script>
 <script>
 const $=id=>document.getElementById(id)
+document.body.classList.toggle('dark',localStorage.theme==='dark')
+$('theme').onclick=()=>{localStorage.theme=document.body.classList.toggle('dark')?'dark':'light'}
 const bundled=city
+function validYears(d){
+ const year=Number(d.validUntil.slice(0,4))
+ if(!Number.isInteger(year)||year<2027||year>new Date().getFullYear()+1||d.validUntil!==year+'-12-31'||d.sources.length!==year-2025)return false
+ if(JSON.stringify(d.sources.slice(0,2))!==JSON.stringify(bundled.sources)||new Set(d.sources).size!==d.sources.length||!d.sources.slice(2).every(s=>/^https:\/\/www\.calameo\.com\/read\/005578286[a-f0-9]{12}$/.test(s)))return false
+ if(JSON.stringify(d.bulky)!==JSON.stringify(bundled.bulky)||JSON.stringify(d.green.filter(v=>v<=bundled.validUntil))!==JSON.stringify(bundled.green))return false
+ for(let y=2028;y<=year;y++){
+  const dates=d.green.filter(v=>v.startsWith(y+'-'))
+  if(dates.length<25||dates.length>45||new Set(dates.map(v=>v.slice(5,7))).size!==12||dates.some(v=>new Date(v).getUTCDay()!==4))return false
+ }
+ const expected=[[],[],[],[],[],[],[]]
+ for(let t=Date.parse('2026-01-01');t<=Date.parse(d.validUntil);t+=86400000){
+  const day=new Date(t)
+  ;[[1],[3],[5],[1,4],[1,4],[1,3,5],[2]].forEach((rule,i)=>{if(rule.includes(day.getUTCDay()))expected[i].push(day.toISOString().slice(0,10))})
+ }
+ return JSON.stringify(expected)===JSON.stringify(d.weekly)
+}
 function valid(d){
- return d.schema===2&&d.code==='95280'&&d.validUntil==='2027-12-31'&&Date.parse(d.generated)>=Date.parse(bundled.generated)&&Date.parse(d.generated)<=Date.now()+86400000&&
+ try{
+ return d.schema===2&&d.code==='95280'&&d.validUntil>=city.validUntil&&Date.parse(d.generated)>=Date.parse(bundled.generated)&&Date.parse(d.generated)<=Date.now()+86400000&&
  Array.isArray(d.addresses)&&new Set(d.addresses.map(a=>a[0])).size===d.addresses.length&&d.addresses.length>6000&&d.addresses.length<15000&&d.addresses.every(a=>a.length===6&&typeof a[0]==='string'&&a[0].length<200&&a.slice(1,4).every((n,i)=>Number.isInteger(n)&&n>=-1&&(i===0?n<=5:i===1?[-1,0,1,6].includes(n):n<=2))&&a[4]>2&&a[4]<3&&a[5]>48&&a[5]<50)&&
- d.weekly.length===7&&d.bulky.length===3&&[d.green,...d.weekly,...d.bulky].every(a=>a.length>0&&a.length<=365&&a.every((v,i)=>typeof v==='string'&&/^202[67]-[01]\d-[0-3]\d$/.test(v)&&new Date(v).toISOString().slice(0,10)===v&&(!i||a[i-1]<v)))&&JSON.stringify(d.green)===JSON.stringify(bundled.green)
+ d.weekly.length===7&&d.bulky.length===3&&[d.green,...d.weekly,...d.bulky].every(a=>a.length>0&&a.length<=4000&&a.every((v,i)=>typeof v==='string'&&v<=d.validUntil&&/^20\d\d-[01]\d-[0-3]\d$/.test(v)&&new Date(v).toISOString().slice(0,10)===v&&(!i||a[i-1]<v)))&&validYears(d)
+ }catch(e){return false}
 }
 try{const data=JSON.parse(localStorage.feed);if(valid(data))city=data}catch(e){}
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\bbd\b/g,'boulevard').replace(/\bav\b/g,'avenue').replace(/\br\b/g,'rue').replace(/(\d)(bis|ter)\b/g,'$1 $2').replace(/\b(95190|95280|goussainville)\b/g,'').trim()
@@ -102,7 +168,8 @@ const field=$('address'),day=$('day')
 
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date())
 let selected,auto=true
-day.value=today()
+function bounds(){day.max=city.validUntil;$('month').max=city.validUntil.slice(0,7)}
+bounds();day.value=today()
 day.onchange=()=>{auto=false;render()}
 setInterval(()=>{if(auto&&day.value!==today()){day.value=today();render()}},30000)
 function finishSearch(){
@@ -154,10 +221,10 @@ function card(label,color,dates,note,missing='Secteur à vérifier'){
 }
 function render(){
 document.getElementById('sector').textContent=selected?'Estimation par secteur · '+[selected[1],selected[2]].map((v,i)=>(i?'Tri ':'Ordures ')+(['lundi','mercredi','vendredi','lundi et jeudi','lundi et jeudi','lundi, mercredi et vendredi','mardi'][v]||'à vérifier')).join(' · '):''
- $('where').textContent=selected?selected[0]:''
+ $('where').hidden=!selected; $('where').textContent=selected?'⌖  '+selected[0]+'   ›':''
  $('cards').textContent=''
  $('info').textContent=selected?'Secteurs estimés · adresse enregistrée sur cet appareil':field.value?$('matches').children.length?'Sélectionnez votre adresse.':'Aucun résultat. Vérifiez le numéro et la voie.':'Choisissez une adresse pour afficher les collectes par secteur.'
- if(!day.value||!day.validity.valid){$('info').textContent='Choisissez une date en 2026 ou 2027.';return}
+ if(!day.value||!day.validity.valid){$('info').textContent='Choisissez une date couverte par le calendrier.';return}
  if(selected){
   const [,om,tri]=selected
   card('Ordures ménagères','#45545c',city.weekly[om],om<0?'Consultez la carte des ordures.':'Sortir le jour même avant '+(om>=4?'9 h':'12 h'))
@@ -176,7 +243,7 @@ const names=['Ordures ménagères','Emballages et papiers','Déchets végétaux'
 const colors=bundled.colors.map((c,i)=>/^#[0-9a-f]{6}$/i.test(localStorage['c'+i])?localStorage['c'+i]:c)
 const native=window.SPJI
 function bin(c){
- return '<svg aria-hidden="true" width="38" height="55" viewBox="0 0 42 60"><path fill="#68818a" d="M5 13L9 52L29 55L36 49L39 10Z"/><path fill="#abbcbf" d="M5 13L29 17V55L9 52Z"/><path stroke="#d7e3e3" stroke-width="2" d="M12 23L14 44M22 24L23 45"/><circle cx="30" cy="52" r="5" fill="#22364a"/><path fill="'+c+'" stroke="#19384e" d="M2 14V9L13 3L40 6V12L29 19Z"/><path fill="#fff" opacity=".35" d="M3 9L13 3L40 6L29 13Z"/></svg>'
+ return '<svg aria-hidden="true" width="46" height="58" viewBox="0 0 34 40"><ellipse cx="17" cy="36" rx="14" ry="2" fill="#192d28" opacity=".12"/><circle cx="9" cy="34" r="3" fill="#253238"/><circle cx="26" cy="32" r="3" fill="#253238"/><path d="M5 10L24 13L22 35L9 33Z" fill="#a8b5b1"/><path d="M24 13L30 8L27 30L22 35Z" fill="#70857f"/><path d="M3 7L23 10L31 5L11 2Z M3 7L23 10L23 14L3 11Z" fill="'+c+'" stroke="#253238" stroke-width=".5"/><path d="M10 15L12 30" stroke="#fff" opacity=".45" stroke-width="2"/></svg>'
 }
 function link(i){if(native)native.link(i)}
 function plan(){updateWidget();if(native)native.schedule(JSON.stringify(city.green),colors[2],$('notify').checked)}
@@ -204,7 +271,7 @@ function updateWidget(){
 function agenda(){
  const m=$('month').value,grid=$('monthgrid')
  grid.textContent='';$('events').textContent=''
- if(!/^202[67]-\d\d$/.test(m))return
+ if(!/^20\d\d-\d\d$/.test(m)||m>city.validUntil.slice(0,7))return
  const dates=flows(selected);$('exportState').textContent=''
  const first=new Date(m+'-01T12:00Z')
  for(const w of 'LMMJVSD'){const cell=document.createElement('span');cell.textContent=w;grid.appendChild(cell)}
@@ -225,7 +292,7 @@ function agenda(){
  if(!selected||selected.slice(1,3).includes(-1))$('events').append('Les flux sans secteur identifié ne figurent pas dans cette liste.')
 }
 function ical(month){
- if(!/^202[67]-(0[1-9]|1[0-2])$/.test(month))return ''
+ if(!/^20\d\d-(0[1-9]|1[0-2])$/.test(month))return ''
  const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'
  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SPJI//City Assistant//FR','CALSCALE:GREGORIAN']
  const items=[]
@@ -296,14 +363,14 @@ function page(n){
  window.scrollTo(0,0)
 }
 function status(){
- $('sync').textContent='Données '+city.schema+' · '+(city===bundled?'intégrées':'synchronisées')+' le '+city.generated.slice(0,10)+' · '+(today()>city.validUntil?'calendrier expiré':'validité jusqu’au 31/12/2027')
+ $('sync').textContent='Données '+city.schema+' · '+(city===bundled?'intégrées':'synchronisées')+' le '+city.generated.slice(0,10)+' · '+(today()>city.validUntil?'calendrier expiré':'validité jusqu’au 31/12/'+city.validUntil.slice(0,4))
 }
 function refreshCity(raw){
  try{
   const fresh=JSON.parse(raw)
   if(!valid(fresh)){return} if(Date.parse(fresh.generated)<=Date.parse(city.generated)){status();document.getElementById('sync').textContent+=' · version locale à jour';return}
   localStorage.feed=raw
-  city=fresh;index=city.addresses.map(row=>normalize(row[0]))
+  city=fresh;bounds();index=city.addresses.map(row=>normalize(row[0]))
   selected=city.addresses.find(a=>a[0]===localStorage.home)
   $('matches').textContent=''
   render();agenda();map();plan();status()

@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 
 with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     with zipfile.ZipFile('SPJI.apk') as apk:
-        for name in ['assets/index.html','assets/data.js']:
+        for name in ['assets/index.html','assets/data.js','assets/street.png','assets/icon.png']:
             apk.extract(name,folder)
     browser = pw.chromium.launch(executable_path='/usr/bin/chromium')
     p = browser.new_page(viewport=dict(width=360,height=800))
@@ -69,3 +69,23 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     assert not errors, errors
     print('OK 320px, favoris, retour à la première adresse, export ICS, contrôles du flux')
     print('OK APK: recherche BAN, 4 flux, changement année, rendez-vous, Jour J, largeur 360, persistance, saisie inconnue')
+    # Simulate the following December without shipping any future dates.
+    p.clock.set_fixed_time('2027-12-01T10:00:00Z')
+    p.evaluate("""()=>{
+      const next=JSON.parse(JSON.stringify(city))
+      next.generated=new Date().toISOString()
+      next.validUntil='2028-12-31'
+      next.sources.push('https://www.calameo.com/read/005578286000000000000')
+      for(let t=Date.parse('2028-01-01');t<=Date.parse(next.validUntil);t+=86400000){
+        const dt=new Date(t),v=dt.toISOString().slice(0,10)
+        if(dt.getUTCDay()===4&&dt.getUTCDate()<=21)next.green.push(v)
+        ;[[1],[3],[5],[1,4],[1,4],[1,3,5],[2]].forEach((days,i)=>{
+          if(days.includes(dt.getUTCDay()))next.weekly[i].push(v)
+        })
+      }
+      if(valid({...next,sources:city.sources}))throw Error('missing source')
+      refreshCity(JSON.stringify(next))
+    }""")
+    assert p.evaluate("day.max==='2028-12-31'&&ical('2028-02').includes('20280203')")
+    assert not p.evaluate('valid(bundled)')
+    print('OK extension simulée 2028, export, refus du retour en arrière')

@@ -89,7 +89,7 @@ public class Main extends Activity {
     }
     class Bridge {
         @JavascriptInterface public void exportMonth(String text,String month){
-            if(text.length()>64000||!text.startsWith("BEGIN:VCALENDAR")||!month.matches("202[67]-(0[1-9]|1[0-2])"))return;
+            if(text.length()>64000||!text.startsWith("BEGIN:VCALENDAR")||!month.matches("20[0-9][0-9]-(0[1-9]|1[0-2])"))return;
             runOnUiThread(()->{
                 if(pendingCalendar!=null)return;
                 pendingCalendar=text;
@@ -101,7 +101,7 @@ public class Main extends Activity {
         }
         @JavascriptInterface public void widget(String raw,String palette){
             try{
-                if(raw.length()>22000||palette.length()>100)return;
+                if(raw.length()>150000||palette.length()>100)return;
                 JSONArray groups=new JSONArray(raw), colors=new JSONArray(palette);
                 if(groups.length()!=4||colors.length()!=4)return;
                 for(int i=0;i<4;i++){
@@ -164,7 +164,7 @@ public class Main extends Activity {
         @JavascriptInterface public void schedule(String dates,String color,boolean enabled){
             try{
                 JSONArray list=new JSONArray(dates);
-                if(list.length()>120||!color.matches("#[0-9a-fA-F]{6}"))return;
+                if(list.length()>1500||!color.matches("#[0-9a-fA-F]{6}"))return;
                 for(int i=0;i<list.length();i++)java.time.LocalDate.parse(list.getString(i));
                 getSharedPreferences("prefs",0).edit().putString("dates",dates).putString("color",color).putBoolean("enabled",enabled).apply();
                 Reminders.plan(Main.this);
