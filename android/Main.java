@@ -19,7 +19,13 @@ public class Main extends Activity {
     static final String SITE="https://www.ville-goussainville.fr/";
     static final String[] LINKS={SITE+"14729-stationnement-et-deplacements.htm",SITE+"16955-les-arretes-de-voirie.htm",
         "https://www.sigidurs.fr/wp-content/uploads/2025/12/CALENDRIER-2026-8p-GOUSSAINVILLE.pdf",
-        "https://www.calameo.com/read/005578286d80408b7a5de"};
+        "https://www.calameo.com/read/005578286d80408b7a5de",
+        "https://www.tco.re/competences-et-projets/environnement-et-cadre-de-vie/le-calendrier-des-collectes",
+        "https://www.cinor.re/telechargez-votre-calendrier-de-collecte-de-dechets/",
+        "https://calendrier.collecte.civis.re/",
+        "https://www.casud.re/au-quotidien/preserver-lenvironnement/collecte-et-traitement-des-dechets",
+        "https://www.cirest.fr/",
+        "https://lannuaire.service-public.gouv.fr/"};
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         view=new WebView(this);
@@ -51,7 +57,7 @@ public class Main extends Activity {
     }
     static String read(String url,int limit)throws Exception{
         HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
-        c.setRequestProperty("User-Agent","SPJI/4.13 github.com/spjistore-cyber/spji-municipal");
+        c.setRequestProperty("User-Agent","SPJI/4.16 github.com/spjistore-cyber/spji-municipal");
         c.setConnectTimeout(6000); c.setReadTimeout(9000); c.setInstanceFollowRedirects(false);
         try{
             if(c.getResponseCode()!=200)throw new IOException();
@@ -119,17 +125,37 @@ public class Main extends Activity {
                 catch(ActivityNotFoundException ignored){}
             });
         }
+        @JavascriptInterface public void searchFrance(String query,int id){
+            if(query==null||query.length()<3||query.length()>140)return;
+            new Thread(()->{
+                String data="null";
+                try{
+                    String raw=read("https://data.geopf.fr/geocodage/search?q="+URLEncoder.encode(query,"UTF-8")+"&limit=5",100000);
+                    JSONArray features=new JSONObject(raw).getJSONArray("features"),out=new JSONArray();
+                    for(int i=0;i<Math.min(features.length(),5);i++){
+                        JSONObject p=features.getJSONObject(i).getJSONObject("properties");
+                        String code=p.optString("citycode");
+                        if(code.matches("[0-9][0-9AB][0-9]{3}")&&p.optString("_type","address").equals("address"))
+                            out.put(new JSONArray().put(p.getString("label")).put(code).put(p.optString("context")));
+                    }
+                    data=out.toString();
+                }catch(Exception ignored){}
+                final String safe=JSONObject.quote(data);
+                runOnUiThread(()->view.evaluateJavascript("franceResults("+id+",JSON.parse("+safe+"))",null));
+            }).start();
+        }
         @JavascriptInterface public void weather(){
             new Thread(()->{
                 try{
                     String raw=read(MET,180000);
                     JSONArray series=new JSONObject(raw).getJSONObject("properties").getJSONArray("timeseries");
                     JSONObject h=series.getJSONObject(0);
-                    if(Math.abs(java.time.Duration.between(java.time.Instant.parse(h.getString("time")),java.time.Instant.now()).toHours())>2)return;
+                    if(Math.abs(java.time.Duration.between(java.time.Instant.parse(h.getString("time")),java.time.Instant.now()).toMinutes())>65)return;
                     JSONObject data=h.getJSONObject("data");
                     int temp=(int)Math.round(data.getJSONObject("instant").getJSONObject("details").getDouble("air_temperature"));
                     double rain=data.getJSONObject("next_1_hours").getJSONObject("details").getDouble("precipitation_amount");
-                    if(Double.isFinite(rain))runOnUiThread(()->view.evaluateJavascript("forecast("+temp+","+rain+")",null));
+                    double wind=data.getJSONObject("instant").getJSONObject("details").getDouble("wind_speed");
+                    if(Double.isFinite(wind)&&Double.isFinite(rain))runOnUiThread(()->view.evaluateJavascript("forecast("+temp+","+rain+","+wind+")",null));
                 }catch(Exception ignored){}
             }).start();
         }

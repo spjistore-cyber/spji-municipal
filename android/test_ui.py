@@ -30,6 +30,12 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     assert p.is_visible('#map')
     p.evaluate('page(2)')
     assert p.locator('#monthgrid span').count()>=35
+    p.evaluate("page(3)")
+    assert 'non vérifiés' in p.inner_text('#rule')
+    p.select_option('#sign','ban')
+    assert 'Ne stationnez' in p.inner_text('#rule')
+    p.select_option('#sign','alternate')
+    assert 'ne correspond pas' in p.evaluate("parking('2027-01-16');document.querySelector('#rule').innerText")
     assert '01/03/2028' in p.evaluate("parking('2028-02-29');document.querySelector('#rule').innerText")
     p.evaluate('page(1)')
     p.fill('#address','xyzxyzxyz')
@@ -89,3 +95,19 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     assert p.evaluate("day.max==='2028-12-31'&&ical('2028-02').includes('20280203')")
     assert not p.evaluate('valid(bundled)')
     print('OK extension simulée 2028, export, refus du retour en arrière')
+
+    for t,r,w,advice in [(1,1,1,'Pluie'),(-1,0,2,'gel'),(32,0,1,'Chaleur'),(12,1,16,'Vent fort'),(12,0,1,'Temps sec')]:
+        p.evaluate(f"document.getElementById('wx').checked=true;forecast({t},{r},{w})")
+        assert advice in p.inner_text('#advice')
+    p.evaluate("document.getElementById('wx').checked=false;weather();forecast(0,0,0)")
+    assert not p.inner_text('#advice')
+    p.evaluate("page(1);document.getElementById('national').open=true")
+    for n in range(1,25):
+        p.evaluate(f"franceResults(0,[['Commune','974{n:02}','La Réunion']])")
+        p.locator('#fr button').first.click()
+        assert 'Collecte ·' in p.inner_text('#fr') and 'non vérifié' in p.inner_text('#fr')
+    p.evaluate("franceResults(0,[['Nantes','44109','Loire-Atlantique']])")
+    p.locator('#fr button').first.click()
+    assert 'Collecte ·' not in p.inner_text('#fr')
+    assert not errors,errors
+    print('OK météo, consentement, stationnement conditionnel, 24 communes 974 et absence de règle hors zone')

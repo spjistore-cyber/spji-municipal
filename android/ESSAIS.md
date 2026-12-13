@@ -1,3 +1,13 @@
+# Recette 4.16.0
+
+[Tests et empreintes des fichiers](preuves/tests16.txt)
+
+Dans les préférences, activer la météo communale pour afficher un conseil à Goussainville. La pluie, le vent, la température et le gel sont évalués à partir de MET Norway. La priorité est donnée au vent fort. La météo est facultative.
+
+Dans Stationnement, la rue reste non vérifiée. Le calcul indicatif de quinzaine dépend du panneau déclaré sur le tronçon et de la parité du numéro. Cette déclaration est effacée à la réouverture. Aucun droit de stationner ni rappel de déplacement automatique ne découle de ce calcul.
+
+Dans Adresse, ouvrir Autre commune. Le bouton de recherche transmet uniquement la requête saisie au service de géocodage IGN. Les résultats restent distincts du domicile. À La Réunion, les 24 communes sont orientées vers leur intercommunalité. Les calendriers et arrêtés par tronçon ne sont pas intégrés pour ces communes. Les autres résultats hors Goussainville renvoient vers l’annuaire administratif. Les tests de navigation utilisent des réponses simulées. Les services IGN et MET Norway ont aussi été interrogés séparément.
+
 # Recette 4.15.2 · Goussainville
 
 [Journal des tests](preuves/tests15.txt) · [Capture sur émulateur](preuves/accueil15.png)

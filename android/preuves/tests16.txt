@@ -1,0 +1,15 @@
+...............................
+----------------------------------------------------------------------
+Ran 31 tests in 0.166s
+
+OK
+OK 320px, favoris, retour à la première adresse, export ICS, contrôles du flux
+OK APK: recherche BAN, 4 flux, changement année, rendez-vous, Jour J, largeur 360, persistance, saisie inconnue
+OK extension simulée 2028, export, refus du retour en arrière
+OK météo, consentement, stationnement conditionnel, 24 communes 974 et absence de règle hors zone
+BAN 7832 2026-12-13T03:12:26+00:00
+Certificat de développement SHA-256 1e255593de22ab78db4b4903023b49681d405ff208ab0f334d99af6509dfbd66
+versionCode 41600
+versionName 4.16.0
+5dd86686ddf00c87deedc3ac94cbfada28a4d12985a1dae846703aeb71d1b479 SPJI.apk
+fa810d7fb9ec0cbc52ee22d8f0fc91c84ffe099e8685de6b4c91d5b457aa81a0 SPJI-unsigned.aab
