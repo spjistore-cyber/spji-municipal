@@ -19,6 +19,10 @@ def check_feed(data, now=None, editions=None):
     rules = schedules({y:editions[y][1] for y in years})
     if any(data.get(k) != v for k,v in rules.items()):
         raise ValueError('Calendrier incomplet ou modifié')
+    for move in data.get("reports",[]):
+        if move["stream"]!="bulky" or move["sector"] not in range(3): raise ValueError("Flux du report")
+        dates=data["bulky"][move["sector"]]
+        if move["original"] in dates or move["replacement"] not in dates: raise ValueError("Report incompatible")
     return check_rows(data['addresses'])
 
 

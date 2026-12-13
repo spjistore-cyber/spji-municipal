@@ -25,6 +25,18 @@ def export(target, editions=None):
     return len(payload['records'])
 if __name__=='__main__':
     from annual import discover
+    from notices import scan
+    from server import fetch
+    from goussainville import DIGEST
+    try:
+        inventory=scan("data/sigidurs",fetch)
+    except Exception as error:
+        print("::warning::PDF catalog unavailable",type(error).__name__)
+        inventory=[]
+    print("Sigidurs PDF",[(r.get("year"),r["status"],len(r.get("reports",[]))) for r in inventory])
+    for r in inventory:
+        if r.get("year",0)>=2026 and r["sha256"]!=DIGEST:
+            print("::warning::New PDF awaiting sector validation",r["url"])
     cache=Path('data/editions.json')
     editions={int(k):v for k,v in json.loads(cache.read_text()).items()} if cache.exists() else {}
     for year,record in discover().items():
