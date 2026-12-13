@@ -1,0 +1,12 @@
+{
+ "schema":1,
+ "gpso":["92012","92022","92040","92047","92048","92072","92075","92077"],
+ "flux":{
+  "ordures":"secteur-de-la-collecte-menagere",
+  "tri":"secteur-de-la-collecte-selective",
+  "encombrants":"secteur-de-collecte-des-encombrants",
+  "verre":"secteurs-de-la-collecte-du-verre"
+ },
+ "rues":"zones-de-stationnement",
+ "paris":"stationnement-sur-voie-publique-zones-tarifaires"
+}
