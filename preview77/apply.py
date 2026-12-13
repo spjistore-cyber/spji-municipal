@@ -14,7 +14,7 @@ def patch(root):
         if local.exists():
             raw=local.read_bytes()
         else:
-            url='https://raw.githubusercontent.com/spjistore-cyber/spji-municipal/spji/android-collecte/preview77/'+name
+            url='https://raw.githubusercontent.com/spjistore-cyber/spji-municipal/daac952b4e287e7cba29d56c49e5f0ce3b8f4344/preview77/'+name
             with urllib.request.urlopen(url,timeout=30) as response:
                 raw=response.read(100000)
         if hashlib.sha256(raw).hexdigest()!=digest:
