@@ -78,6 +78,9 @@ def generate(rows, raw):
         raise ValueError('BAN vide')
     xy = (np.array([r['lonlat'] for r in rows]) - [2.47, 49.03]) * 10000
     with fitz.open(stream=raw, filetype='pdf') as doc:
+        from notices import inspect
+        year, reports = inspect(raw)
+        if year!=2026: raise ValueError("Millésime inattendu")
         maps = [sectors(doc, np.c_[xy, np.ones(len(rows))], p) for p in MAPS]
     maps = [crosscheck(rows, v) for v in maps]
     addresses = [[r['numero']+' '+r['rue'], *values, *r['lonlat']] for r, *values in zip(rows, *maps)]
@@ -86,7 +89,7 @@ def generate(rows, raw):
                 generated=datetime.now(timezone.utc).isoformat(timespec='seconds'),
                 colors=['#475663','#f4c21c','#236dd2','#627381'],
                 colorOrigin=['Sigidurs','Sigidurs','Propriétaire SPJI, à confirmer localement','Neutre'],
-                sources=[PDF, BOOK], addresses=sorted(addresses), **schedules())
+                reports=reports, sources=[PDF, BOOK], addresses=sorted(addresses), **schedules())
 
 
 def export_city(target, rows, raw):
