@@ -1,0 +1,23 @@
+...............................
+----------------------------------------------------------------------
+Ran 31 tests in 0.376s
+
+OK
+OK 320px, favoris, retour à la première adresse, export ICS, contrôles du flux
+OK APK: recherche BAN, 4 flux, changement année, rendez-vous, Jour J, largeur 360, persistance, saisie inconnue
+OK extension simulée 2028, export, refus du retour en arrière
+OK météo, consentement, stationnement conditionnel, 24 communes 974 et absence de règle hors zone
+Points BAN avec avertissement OSM 32
+OK 320 px, mois, voiture, détails, couleur persistante et inhibition du compteur
+OK zoom, autocomplétion simulée, sélection 974 et coordonnées
+BAN 7832 2026-12-13T03:29:07+00:00
+Certificat de développement SHA-256 1e255593de22ab78db4b4903023b49681d405ff208ab0f334d99af6509dfbd66
+versionCode 41800
+versionName 4.18.0
+3fedf12ddee1bcc5daa015c7938ee7f5f7bbad3107000a61dcad8950aea3e9be SPJI.apk
+6d2a6f94ce4845451f90a0df97fbb724950385218a34a631be094015d81d10aa SPJI-unsigned.aab
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.spji.cityassistant/.Main }
+    versionName=4.18.0
+12-13 04:30:59.876  1844  1881 I ActivityManager: Displayed com.spji.cityassistant/.Main: +16s634ms

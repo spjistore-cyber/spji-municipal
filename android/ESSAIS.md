@@ -1,3 +1,15 @@
+# Recette 4.18.0
+
+[Widget Android 9](preuves/widget18.png) · [Adresse](preuves/adresse18.png) · [Accueil](preuves/accueil18.png) · [Réglages](preuves/reglages18.png) · [Parking](preuves/parking18.png) · [Tests](preuves/tests18.txt)
+
+Les captures des pages proviennent des ressources de l’APK dans Chromium. Les tuiles OpenStreetMap réelles sont chargées via le banc de test. L’autocomplétion est testée avec un pont Android simulé, puis le service IGN est interrogé séparément. La saisie dans le champ national est transmise à la Géoplateforme après 400 ms dès trois caractères. Une recherche de proximité sur le référentiel local de Goussainville reste disponible sans envoi de texte. La carte transmet à OpenStreetMap les indices des tuiles visibles.
+
+En dehors de Goussainville, consulter le résultat et les services disponibles dans Adresse. Le domicile de collecte, la météo, le widget et le repère communal de l’accueil restent associés à Goussainville.
+
+La [règle municipale](https://www.ville-goussainville.fr/14729-stationnement-et-deplacements.htm) décrit la quinzaine. Le changement de côté suit la plage générale de 20 h 30 à 21 h, sous réserve de dérogations. Le sélecteur manuel est supprimé. La présence d’un avertissement est calculée sur le même nom de voie à 32 m ou moins du tronçon. Les marqueurs cartographiques ne prouvent ni le côté exact ni la validité juridique. Sans marqueur, le repère communal ne confirme pas le droit de stationner.
+
+[Extrait des voies](streets.js) © contributeurs OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Sept tronçons dans le périmètre 2.452,49.025 à 2.465,49.035, avec restrictions ou aménagements sur trois voies. Ce relevé embarqué est partiel et ne recense pas tous les arrêtés temporaires. Le widget reçoit sa situation à la mise à jour des données locales et demande une actualisation toutes les 30 minutes, sous réserve des délais Android.
+
 # Recette 4.17.0
 
 [Calendrier](preuves/calendrier17.png) · [Accueil et stationnement](preuves/parking17.png) · [Résultats](preuves/tests17.txt)
