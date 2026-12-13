@@ -10,6 +10,7 @@ def check(root):
  latest={e['name']:e for e in json.loads((root/'audit.json').read_text())}
  hashes={'2026.pdf':DIGEST,**{f'p{i}.svg':h for i,h in MAPS.items()}}
  for name in ['proprete','geo.json','parking','arretes','ban.gz','liste.pdf','dense.pdf','2026.pdf',*[f'p{i}.svg' for i in range(1,9)]]:
+  if name not in latest:raise ValueError('Document indisponible '+name)
   e=latest[name]
   digest=hashlib.sha256((root/name).read_bytes()).hexdigest()
   if e['http']!=200 or digest!=e['sha256'] or digest!=hashes.get(name,digest):raise ValueError('Révision ou téléchargement invalide '+name)

@@ -23,7 +23,7 @@ def run(root):
     (root/name).write_bytes(data)
     return bytes(data)
    except (ValueError,requests.RequestException) as exc:
-    if attempt==2:raise ValueError(name) from None
+    if attempt==2:raise ValueError(name+' HTTP '+str(r.status_code if r is not None else type(exc).__name__)) from None
     time.sleep(2**attempt)
    finally:
     events.append(dict(name=name,code='95280',issuer=host,url=url.split('?_token_')[0],download=datetime.now(timezone.utc).isoformat(),published=published,year=year,http=r.status_code if r is not None else None,bytes=len(data),sha256=hashlib.sha256(data).hexdigest(),modified=r.headers.get('Last-Modified') if r is not None else None,etag=r.headers.get('ETag') if r is not None else None))
@@ -64,7 +64,12 @@ def run(root):
    print('collectifs',[(s['page'],len(s['roads'])) for s in result['sectors']],flush=True)
   attempt('collectifs',dense)
   for sub in sorted(set(re.findall(r'https://www\.calameo\.com/subscriptions/(\d{1,10})',str(posts)))):
-   items=json.loads(get('https://d.calameo.com/public/account/book/get?step=100&account=5578286&subscription='+sub,sub+'.json'))['content']['list']
+   try:
+    items=json.loads(get('https://d.calameo.com/public/account/book/get?step=100&account=5578286&subscription='+sub,sub+'.json'))['content']['list']
+   except ValueError as exc:
+    from goussainville import BOOK
+    print('::warning::Catalogue indisponible',exc,'Contrôle du dernier lien éditeur connu uniquement.',flush=True)
+    items=[dict(name='Goussainville',date=None,url=dict(read=BOOK))]
    for b in items:
     if b['name'].strip().casefold()!='goussainville':continue
     print('livre',b['date'],b['url']['read'],flush=True)
