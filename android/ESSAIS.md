@@ -1,3 +1,11 @@
+# Recette 4.15.2 · Goussainville
+
+[Journal des tests](preuves/tests15.txt) · [Capture sur émulateur](preuves/accueil15.png)
+
+31 tests Python réussis. Lecture réelle du calendrier 2027 et comparaison avec les dates embarquées. Test simulé du passage à 2028 dans Chromium avec les fichiers de l’APK. Aucune date simulée livrée. L’installation Android 9 a réussi. Le lancement à froid a dépassé le délai ADB puis Android a affiché l’activité en 30,763 secondes sur émulateur logiciel. Le rappel des végétaux est enregistré. La couverture des secteurs reste estimative.
+
+APK de développement, AAB non signé. Le déploiement Pages du nouveau flux reste à confirmer. Les observations ci-dessous concernent la version précédente.
+
 # Recette 4.14-rc2 · Goussainville
 
 **Décision : poursuivre les essais privés.** Le nom rc2 identifie une compilation candidate pour les tests. La publication commerciale reste bloquée.

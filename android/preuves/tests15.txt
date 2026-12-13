@@ -1,0 +1,32 @@
+...............................
+----------------------------------------------------------------------
+Ran 31 tests in 0.552s
+
+OK
+OK 320px, favoris, retour à la première adresse, export ICS, contrôles du flux
+OK APK: recherche BAN, 4 flux, changement année, rendez-vous, Jour J, largeur 360, persistance, saisie inconnue
+OK extension simulée 2028, export, refus du retour en arrière
+{2027: ('https://www.calameo.com/read/005578286d80408b7a5de', '7;4;4 18 25;1 8 15 22 29;6 13 20 27;3 10 17 24;8 22;5 19;2 9 16 23 30;7 14 21 28;4 11 18 25;2')}
+OK APK: recherche BAN, 4 flux, changement année, rendez-vous, Jour J, largeur 360, persistance, saisie inconnue
+BAN 7832 2026-12-13T03:03:54+00:00
+Certificat de développement SHA-256 1e255593de22ab78db4b4903023b49681d405ff208ab0f334d99af6509dfbd66
+versionCode 41502
+versionName 4.15.2
+cd957c71ccda43c0ef465ebcc25d2584d56c11a7b5b2b13b4b03554cdd45bab2 SPJI.apk
+8bc7357cffd80fe1285b0028d6de175df69e8da8be7dfc6b86b1a8b6802a2f58 SPJI-unsigned.aab
+BAN 7832 couverture par flux [5708, 6947, 6806]
+200 7832
+OK API + export
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.spji.cityassistant/.Main }
+Status: timeout
+Activity: com.spji.cityassistant/.Main
+WaitTime: 15678
+Complete
+    RTC_WAKEUP #0: Alarm{86bd2eb type 0 when 1799258400000 com.spji.cityassistant}
+      tag=*walarm*:com.spji.GREEN
+      type=0 expectedWhenElapsed=+24d14h53m42s55ms expectedMaxWhenElapsed=+24d15h3m42s55ms whenElapsed=+24d14h53m42s54ms maxWhenElapsed=+24d15h3m42s54ms when=2027-01-06 19:00:00.000
+      window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+ActivityManager: Displayed com.spji.cityassistant/.Main: +30s763ms
+Export CLI ciblé Goussainville, fichier 95280.json, SHA-256 vérifié 7832 5413 2027-12-31

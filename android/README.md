@@ -1,9 +1,11 @@
-# SPJI City Assistant 4.14-rc2 · pilote Goussainville
+# SPJI City Assistant 4.15.2 · pilote Goussainville
 
 [Télécharger l’APK de test](https://raw.githubusercontent.com/spjistore-cyber/spji-municipal/spji/android-collecte/android/SPJI.apk) · [AAB non signé](https://raw.githubusercontent.com/spjistore-cyber/spji-municipal/spji/android-collecte/android/SPJI-unsigned.aab) · [Bilan des essais](ESSAIS.md) · [Préparation Google Play](PUBLICATION.md)
 
-Android 8 minimum, cible API 36, paquet com.spji.cityassistant, versionCode 41402.
-Client Java avec interface locale WebView et moteur Python. Les archives Expo Preview 50 et 65, les ressources graphiques originales et la clé de publication ne figuraient ni dans les fichiers fournis ni sur la branche principale inspectée. Cette version autonome réutilise le serveur 4.12. Aucun achat.
+Android 8 minimum, cible API 36, paquet com.spji.cityassistant, versionCode 41502.
+Client Java avec interface locale WebView et moteur Python. La version 4.15.2 réutilise le visuel et les ressources de la Preview 64. Le client Android livré est distinct du projet Expo privé. Les achats sont désactivés.
+
+[Capture Android 9](preuves/accueil15.png) · [Contrôles 4.15.2](preuves/tests15.txt)
 
 ## Nouveautés de la 4.14
 Dans Adresse, enregistrer une adresse choisie parmi les favoris, puis rechercher un autre logement. Jusqu’à 20 favoris locaux peuvent être conservés. Une sélection active pilote le calendrier et le widget. Retirer un favori ne supprime pas la sélection active. Dans Agenda, choisir le mois et exporter les événements vers un fichier iCalendar. Les dates par secteur restent des estimations. Un export est un instantané sans abonnement et sans adresse. Les couleurs personnalisées et le compteur du widget suivent le prochain événement daté. Les rappels système restent limités aux végétaux.
@@ -38,9 +40,9 @@ python test_ui.py
 Le script produit un APK de développement et un AAB non signé. verify_build.py contrôle le certificat de test attendu, le code DEX, les données embarquées, le HTML, les archives, le paquet, les versions et la cible API. Pour une future livraison Play, confirmer la clé d’envoi et le dernier versionCode du compte. Signer une copie de l’AAB dans l’environnement de publication protégé, vérifier la signature avec jarsigner et tester sur piste interne. Ne jamais téléverser ce bundle non signé comme version finale.
 
 ## Maintenance du moteur
-Le workflow municipal.yml existant charge la BAN, exécute les tests et exporte les fichiers statiques. Son calendrier planifié s’exécute sur la branche par défaut. La branche de test n’est pas fusionnée. Vérifier les droits GitHub Pages et le déploiement avant de compter sur les actualisations planifiées. Les calculs CPU et OCR restent côté serveur ou CI.
+Le workflow municipal.yml existant charge la BAN, exécute les tests et exporte les fichiers statiques. Son calendrier planifié s’exécute sur la branche par défaut. Le code serveur est intégré dans main au commit c197787. Le client reste sur la branche de test. Vérifier les droits GitHub Pages et le déploiement avant de compter sur les actualisations planifiées. Les calculs CPU et OCR restent côté serveur ou CI.
 
-Le flux /95280.json (schéma 2) fournit, par point, le libellé, les indices ordures et tri dans weekly, l’indice encombrants dans bulky, la longitude et la latitude. -1 indique une affectation non résolue. green est communal. Le client embarque un instantané issu du même moteur. Au lancement puis toutes les six heures en activité, il essaie Pages puis la copie compressée GitHub. HTTPS, empreinte SHA-256, taille, dates et schéma sont contrôlés. L’empreinte sur le même hébergeur ne remplace pas une signature indépendante. L’app conserve le dernier flux accepté. Les modifications du calendrier des végétaux nécessitent une nouvelle validation et compilation pour protéger les rappels.
+Le flux /95280.json (schéma 2) fournit, par point, le libellé, les indices ordures et tri dans weekly, l’indice encombrants dans bulky, la longitude et la latitude. -1 indique une affectation non résolue. green est communal. Le client embarque un instantané issu du même moteur. Au lancement puis toutes les six heures en activité, il essaie Pages puis la copie compressée GitHub. HTTPS, empreinte SHA-256, taille, dates et schéma sont contrôlés. L’empreinte sur le même hébergeur ne remplace pas une signature indépendante. L’app conserve le dernier flux accepté. Le client accepte une année supplémentaire validée sans recompilation. Les dates 2026 et 2027 restent verrouillées.
 
 Pour renouveler le secours, après validation du flux généré depuis municipal-server avec python export_feed.py ../public-feed, lancer depuis la racine
 ```sh
@@ -48,4 +50,6 @@ python municipal-server/audit_city.py public-feed/95280.json
 gzip -n -c public-feed/95280.json > data/95280.json.gz
 cp public-feed/95280.sha256 data/
 ```
-Contrôler les différences et synchroniser les deux fichiers dans le même commit. Le contrôle 2027 compare la publication, la date et le nombre de pages Calaméo, sans détecter un remplacement silencieux à métadonnées identiques. Une nouvelle édition exige de réexaminer les cartes, tableaux, consignes, exceptions et dates de validité avant activation. La carte 2026 est verrouillée par empreinte. Les règles calendaires sont versionnées, l’extraction intégralement autonome de futures éditions reste à réaliser.
+Contrôler les différences et synchroniser les deux fichiers dans le même commit.
+
+Le traitement annuel consulte les annonces WordPress du Sigidurs et les publications de son compte Calaméo. Il vérifie la couverture de Goussainville, compare les pages des secteurs et des encombrants par empreinte et lit les colonnes des végétaux. Les dates hebdomadaires prolongent uniquement les règles des cartes reconnues. Une édition incompatible ou une source indisponible interrompt la publication et conserve le dernier déploiement. La dépendance au PDF 2026 pour la géolocalisation et au format 2027 limite la prise en charge des éditions futures.
